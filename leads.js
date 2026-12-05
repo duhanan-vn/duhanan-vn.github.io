@@ -37,7 +37,10 @@ vi: { who: "Bạn hiện là", w_g12: "Học sinh lớp 12", w_grad: "Đã tốt
   sample: "Thêm 3 dữ liệu mẫu", sampleNote: "Dữ liệu mẫu để xem thử – không phải học sinh thật.",
   out: "Đăng xuất", pw: "Mật khẩu", in: "Đăng nhập", eLogin: "Đăng nhập không thành công.", eLoad: "Không tải được dữ liệu.", eSave: "Lưu không thành công.",
   status: "Trạng thái", agency: "Trường / đầu mối liên hệ", note: "Ghi chú", saved: "Đã lưu ✓", del: "Xóa", sure: "Bấm lần nữa để xóa",
-  empty: "Chưa có đăng ký nào.", noHit: "Không có kết quả phù hợp.", noTopik: "Chưa có TOPIK" },
+  empty: "Chưa có đăng ký nào.", noHit: "Không có kết quả phù hợp.", noTopik: "Chưa có TOPIK",
+  gT: "Hướng dẫn xác minh học sinh", gFlow: "Quy trình: Mới → Đang tư vấn (trao đổi trực tuyến, 8 câu hỏi) → Đạt vòng online → Đã xem hồ sơ gốc (gặp trực tiếp) → Đã liên hệ trường. Giấy tờ chỉ xem và đối chiếu, không chụp, không lưu.",
+  gRule: "Đạt: câu 1–5 trả lời cụ thể và khớp nhau. Tạm dừng: không giải thích được vì sao chọn trường/ngành, hoặc không rõ ai chi trả chi phí. Không phù hợp: kế hoạch chính là “sang đó đi làm kiếm tiền”, tốt nghiệp đã nhiều năm mà chưa học tiếng Hàn, hoặc câu trả lời trước sau không khớp. Luôn ghi người chi trả chi phí vào ô Ghi chú. Học sinh ở tỉnh xa: xem giấy tờ gốc qua cuộc gọi video và ghi “xem qua video”.",
+  gInv: "Tin nhắn mời gặp (gửi cho học sinh đạt vòng online)", gCopy: "Sao chép tin nhắn", notePh: "Người chi trả chi phí (quan hệ, nghề nghiệp), kết quả trao đổi…" },
 ko: { who: "현재 상황", w_g12: "고3 재학", w_grad: "고교 졸업", w_uni: "대학 재학", w_bach: "대학 졸업", w_par: "학부모",
   none: "없음", sch: "관심 학교 (있으면)",
   fErr: "이름과 올바른 전화번호를 넣고 동의에 체크하세요.", fSent: "신청 완료! 담당자가 곧 연락드립니다.",
@@ -51,8 +54,27 @@ ko: { who: "현재 상황", w_g12: "고3 재학", w_grad: "고교 졸업", w_uni
   sample: "샘플 3건 넣기", sampleNote: "화면 확인용 샘플입니다. 실제 학생이 아닙니다.",
   out: "로그아웃", pw: "비밀번호", in: "로그인", eLogin: "로그인에 실패했습니다.", eLoad: "목록을 불러오지 못했습니다.", eSave: "저장하지 못했습니다.",
   status: "진행 상태", agency: "연결 대학·창구", note: "메모", saved: "저장됨 ✓", del: "삭제", sure: "한 번 더 누르면 삭제",
-  empty: "아직 신청이 없습니다.", noHit: "조건에 맞는 신청이 없습니다.", noTopik: "TOPIK 없음" }
+  empty: "아직 신청이 없습니다.", noHit: "조건에 맞는 신청이 없습니다.", noTopik: "TOPIK 없음",
+  gT: "학생 확인 안내 (면담 질문·미팅 안내문)", gFlow: "흐름: 신규 → 상담 중(온라인 면담, 질문 8개) → 온라인 확인 OK → 서류 확인 완료(대면 미팅) → 대학 연결. 서류는 보고 대조만 하고 촬영·보관하지 않습니다.",
+  gRule: "OK: 1~5번 답이 구체적이고 서로 맞음. 보류: 학교·전공 선택 이유를 설명하지 못하거나 비용 부담 주체가 불분명. 부적합: “가서 일하면서 벌겠다”가 주된 계획, 졸업 후 여러 해 공백인데 한국어 준비가 없음, 답이 앞뒤로 바뀜. 비용 부담 주체는 반드시 메모에 적습니다. 지방 학생은 영상통화로 원본을 확인하고 “영상 확인”이라고 적습니다.",
+  gInv: "미팅 안내문 (온라인 확인 OK 학생에게 발송)", gCopy: "안내문 복사", notePh: "비용 부담 주체(관계·직업), 면담 결과…" }
 };
+
+const QS = [
+  ["Em đang học lớp mấy, trường nào? Hoặc em đã tốt nghiệp năm nào?", "몇 학년·어느 학교인지, 또는 졸업 연도"],
+  ["Vì sao em chọn trường này và ngành này?", "학교·전공을 고른 이유"],
+  ["Em học tiếng Hàn từ khi nào, ở đâu? Em đã thi TOPIK chưa, được cấp mấy?", "한국어 학습 경위, TOPIK 급수"],
+  ["Sau khi tốt nghiệp em dự định làm gì?", "졸업 후 계획"],
+  ["Ai sẽ chi trả học phí và sinh hoạt phí cho em? Người đó là gì của em và đang làm công việc gì? Gia đình em đã biết chi phí năm đầu khoảng bao nhiêu chưa?", "비용 부담 주체, 관계와 직업, 첫해 비용 인지 여부 — 메모에 반드시 기록"],
+  ["Em có người thân hoặc bạn bè đang ở Hàn Quốc không? Họ đang học hay đang đi làm?", "한국에 있는 가족·지인과 그들의 상황"],
+  ["Em đã từng xin visa Hàn Quốc hoặc nước khác chưa? Có lần nào bị từ chối không?", "비자 신청·거절 이력"],
+  ["Bố mẹ em có đồng ý cho em đi du học không?", "부모 동의 (미성년자는 보호자와 통화)"]
+];
+const INVITE = "Chào bạn [Tên],\n\nBạn đã qua vòng trao đổi trực tuyến của Du Hàn An. Bước tiếp theo là một buổi gặp trực tiếp để chúng tôi xem hồ sơ gốc của bạn.\n\nThời gian: [...]\nĐịa điểm: Văn phòng Du Hàn An tại Hà Nội. Nếu bạn không tiện đến, chúng ta có thể hẹn ở một địa điểm khác thuận tiện cho cả hai bên.\n\nKhi đến, bạn vui lòng mang theo bản gốc các giấy tờ sau:\n1. Căn cước công dân\n2. Giấy xác nhận đang học (nếu còn đi học) hoặc bằng tốt nghiệp\n3. Học bạ hoặc bảng điểm\n4. Bảng điểm TOPIK (nếu đã thi)\n\nLưu ý:\n- Chúng tôi chỉ xem và đối chiếu, không giữ lại và không sao chụp giấy tờ của bạn.\n- Buổi gặp hoàn toàn miễn phí. Du Hàn An không thu bất kỳ khoản phí nào của học sinh.\n- Nếu bạn dưới 18 tuổi, vui lòng đi cùng bố mẹ hoặc người giám hộ.\n\nNếu cần đổi lịch, bạn hãy nhắn lại cho chúng tôi trước một ngày.";
+const guide = () => `<details class="admGuide"><summary>${x("gT")}</summary><p class="note">${x("gFlow")}</p>` +
+  `<ol>${QS.map(q => `<li>${esc(q[0])}${lg() === "ko" ? `<small>${esc(q[1])}</small>` : ""}</li>`).join("")}</ol>` +
+  `<p class="note">${x("gRule")}</p><p><b>${x("gInv")}</b></p><pre id="admInv">${esc(INVITE)}</pre>` +
+  `<button class="btn2" id="admInvCopy" type="button">${x("gCopy")}</button></details>`;
 
 const $ = id => document.getElementById(id);
 const esc = v => String(v == null ? "" : v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -158,7 +180,7 @@ function render() {
         `<div class="admBar"><input id="admQ" type="search" placeholder="${esc(x("find"))}" aria-label="${esc(x("find"))}" value="${esc(qs)}">` +
         `<button class="btn2" id="admCsv" type="button">${x("csv")}</button>` +
         (LIVE ? `<button class="btn2" id="admOut" type="button">${x("out")}</button>` : `<button class="btn2" id="admDemo" type="button">${x("sample")}</button>`) + `</div>` +
-        `<p class="note" id="admMsg" aria-live="polite">${esc(err)}</p><div id="admList"></div>`
+        guide() + `<p class="note" id="admMsg" aria-live="polite">${esc(err)}</p><div id="admList"></div>`
       : `<form class="card" id="admLogin" novalidate><label for="admE">Email</label><input id="admE" type="email" autocomplete="username">` +
         `<label for="admP" style="margin-top:10px">${x("pw")}</label><input id="admP" type="password" autocomplete="current-password">` +
         `<button class="btn" style="margin-top:14px">${x("in")}</button><p class="note" id="admMsg" aria-live="polite"></p></form>`);
@@ -183,7 +205,7 @@ function card(l) {
     `<div class="chips">${chips.map(v => `<span>${esc(v)}</span>`).join("")}</div>` +
     `<div class="grid admEdit"><label>${x("status")}<select data-k="status">${ST.map(k => `<option value="${k}"${k === st ? " selected" : ""}>${x("s_" + k)}</option>`).join("")}</select></label>` +
     `<label>${x("agency")}<input data-k="agency" value="${esc(l.agency || "")}"></label></div>` +
-    `<label>${x("note")}<textarea data-k="note" rows="2">${esc(l.note || "")}</textarea></label>` +
+    `<label>${x("note")}<textarea data-k="note" rows="2" placeholder="${esc(x("notePh"))}">${esc(l.note || "")}</textarea></label>` +
     `<div class="admFoot"><span class="note" data-saved></span><button type="button" class="admDel" data-del>${x("del")}</button></div></article>`;
 }
 async function load() {
@@ -214,6 +236,7 @@ function build() {
     const f2 = e.target.closest("[data-f]");
     if (f2) { flt = f2.dataset.f; stats(); list(); return }
     if (e.target.id === "admCsv") return csv(e.target);
+    if (e.target.id === "admInvCopy") { const b = e.target; try { await navigator.clipboard.writeText(INVITE); b.textContent = x("copied") } catch (er) { b.textContent = x("eCopy") } setTimeout(() => { if (b.isConnected) b.textContent = x("gCopy") }, 2500); return }
     if (e.target.id === "admDemo") { await seed(); return load() }
     if (e.target.id === "admOut") { store.logout(); leads = []; return render() }
     const del = e.target.closest("[data-del]");
