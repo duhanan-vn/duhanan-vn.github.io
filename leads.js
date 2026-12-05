@@ -1,4 +1,6 @@
-/* Du Hàn An — lưu đăng ký tư vấn + trang quản lý (v1 · 2026-12-05)
+/* Du Hàn An — lưu đăng ký tư vấn + đăng ký nhận tin + trang quản lý (v2 · 2026-12-05)
+
+   Đăng ký nhận tin (mẫu #tinForm) lưu chung bảng "leads" với term = "news" (không cần đổi bảng).
 
    BACKEND để trống → chế độ thử: dữ liệu chỉ nằm trong trình duyệt của máy này.
    Điền BACKEND     → lưu vào Supabase (bảng "leads"). Đã kết nối Supabase (dự án Du-Han-An, 2026-12-05): bảng, quyền truy cập và tắt đăng ký công khai đã kiểm thử. Khóa ở dưới là khóa công khai (publishable).
@@ -28,6 +30,8 @@ vi: { who: "Bạn hiện là", w_g12: "Học sinh lớp 12", w_grad: "Đã tốt
   none: "Chưa có", sch: "Trường quan tâm (nếu có)",
   fErr: "Vui lòng điền họ tên, số điện thoại hợp lệ và đồng ý điều khoản.", fSent: "Đã gửi! Tư vấn viên sẽ liên hệ với bạn sớm.",
   fDemo: "Bản thử nghiệm: đã lưu trên máy này, chưa gửi về máy chủ.", fFail: "Gửi không thành công. Vui lòng thử lại.",
+  tErr: "Vui lòng điền họ tên, số Zalo hợp lệ và đồng ý điều khoản.", tSent: "Đã đăng ký! Khi có tin mới, chúng tôi sẽ nhắn cho bạn qua Zalo.",
+  k_all: "Tất cả", k_lead: "Đăng ký tư vấn", k_news: "Nhận tin", kind: "Loại đăng ký",
   staff: "Dành cho nhân viên", title: "Quản lý đăng ký tư vấn", back: "← Trang học sinh",
   mDemo: "Chế độ thử: dữ liệu chỉ lưu trong trình duyệt của máy này, chưa kết nối máy chủ và chưa có đăng nhập.",
   mLive: "Đã kết nối máy chủ. Chỉ nhân viên đã đăng nhập mới xem được dữ liệu.",
@@ -45,6 +49,8 @@ ko: { who: "현재 상황", w_g12: "고3 재학", w_grad: "고교 졸업", w_uni
   none: "없음", sch: "관심 학교 (있으면)",
   fErr: "이름과 올바른 전화번호를 넣고 동의에 체크하세요.", fSent: "신청 완료! 담당자가 곧 연락드립니다.",
   fDemo: "시제품: 이 기기에만 저장됐고 서버로는 전송되지 않았습니다.", fFail: "전송 실패. 다시 시도해 주세요.",
+  tErr: "이름과 올바른 Zalo 번호를 넣고 동의에 체크하세요.", tSent: "등록 완료! 새 소식이 나오면 Zalo로 알려 드립니다.",
+  k_all: "전체", k_lead: "상담 신청", k_news: "소식 받기", kind: "신청 종류",
   staff: "운영자 전용", title: "상담 신청 관리", back: "← 학생 화면",
   mDemo: "시험 모드: 신청 내용이 이 기기의 브라우저에만 저장됩니다. 서버 연결과 로그인은 아직 없습니다.",
   mLive: "서버에 연결됨. 로그인한 운영자만 볼 수 있습니다.",
@@ -163,8 +169,34 @@ async function submit(e) {
   busy = false;
 }
 
+/* ---------- đăng ký nhận tin: chỉ họ tên + số Zalo ---------- */
+const NEWS = "news", isNews = l => l.term === NEWS;
+async function submitNews(e) {
+  e.preventDefault();
+  const m = $("tinMsg"), say = (k, ok) => { m.textContent = x(k); m.style.color = ok ? "var(--green)" : "var(--red)" };
+  const name = $("tinNm").value.trim(), phone = $("tinPh").value.trim();
+  if (!name || !$("tinAgree").checked || phone.replace(/\D/g, "").length < 9) return say("tErr");
+  if (busy) return;
+  busy = true;
+  try {
+    await store.add({ name, phone, term: NEWS, lang: lg() });
+    $("tinForm").reset();
+    say(LIVE ? "tSent" : "fDemo", true);
+  } catch (err) { say("fFail") }
+  busy = false;
+}
+/* ---------- nút tư vấn sau kết quả: điền sẵn TOPIK vào mẫu đăng ký ---------- */
+function prefill(e) {
+  const a = e.target.closest("a[data-go]"), sel = $("aTopik");
+  if (!a || !sel) return;
+  const src = { rec: "topik", loi: "lTopik" }[a.dataset.go], k = src && $(src) ? +$(src).value : -1;
+  if (k < 0) return;
+  sel.value = k >= 5 ? "5-6" : k === 4 ? "4" : k === 3 ? "3" : k > 0 ? "1-2" : "0";
+}
+
 /* ---------- admin view ---------- */
-let leads = [], flt = "all", qs = "", err = "";
+let leads = [], flt = "all", kind = "all", qs = "", err = "";
+const inKind = l => kind === "all" || (kind === NEWS) === isNews(l);
 const stOf = l => ST.includes(l.status) ? l.status : "new";
 const msg = k => { const m = $("admMsg"); if (m) m.textContent = x(k) };
 
@@ -176,7 +208,7 @@ function render() {
     `<div class="admTop"><h2>${x("title")}</h2><a class="btn2" href="#check">${x("back")}</a></div>` +
     `<p class="admMode${LIVE ? "" : " demo"}">${x(LIVE ? "mLive" : CFG ? "mPrev" : "mDemo")}</p>` +
     (store.authed()
-      ? `<div class="admStats" id="admStats"></div>` +
+      ? `<div class="admKind" id="admKind" role="group" aria-label="${esc(x("kind"))}"></div><div class="admStats" id="admStats"></div>` +
         `<div class="admBar"><input id="admQ" type="search" placeholder="${esc(x("find"))}" aria-label="${esc(x("find"))}" value="${esc(qs)}">` +
         `<button class="btn2" id="admCsv" type="button">${x("csv")}</button>` +
         (LIVE ? `<button class="btn2" id="admOut" type="button">${x("out")}</button>` : `<button class="btn2" id="admDemo" type="button">${x("sample")}</button>`) + `</div>` +
@@ -187,19 +219,23 @@ function render() {
   if (store.authed()) { stats(); list() }
 }
 function stats() {
-  const c = k => k === "all" ? leads.length : leads.filter(l => stOf(l) === k).length;
+  const pool = leads.filter(inKind), n = { all: leads.length, news: leads.filter(isNews).length };
+  n.lead = n.all - n.news;
+  $("admKind").innerHTML = ["all", "lead", NEWS].map(k =>
+    `<button type="button" data-kind="${k}" aria-pressed="${kind === k}">${x("k_" + k)} <b>${n[k]}</b></button>`).join("");
+  const c = k => k === "all" ? pool.length : pool.filter(l => stOf(l) === k).length;
   $("admStats").innerHTML = ["all"].concat(ST).map(k =>
     `<button type="button" data-f="${k}" aria-pressed="${flt === k}"><b>${c(k)}</b><span>${x("s_" + k)}</span></button>`).join("");
 }
 function list() {
-  const sh = leads.filter(l => (flt === "all" || stOf(l) === flt) && (!qs || [l.name, l.phone, l.school].join(" ").toLowerCase().includes(qs)));
+  const sh = leads.filter(l => inKind(l) && (flt === "all" || stOf(l) === flt) && (!qs || [l.name, l.phone, l.school].join(" ").toLowerCase().includes(qs)));
   $("admList").innerHTML = sh.length ? sh.map(card).join("") : `<p class="note admEmpty">${x(leads.length ? "noHit" : "empty")}</p>`;
 }
 function card(l) {
   const st = stOf(l), tel = String(l.phone || "").replace(/\D/g, "");
   const d = new Date(l.created_at), when = isNaN(d) ? "" : d.toLocaleString(lg() === "ko" ? "ko-KR" : "vi-VN", { dateStyle: "short", timeStyle: "short" });
-  const chips = [x("w_" + l.who), l.topik && l.topik !== "0" ? "TOPIK " + l.topik : x("noTopik"), l.term, l.school].filter(Boolean);
-  return `<article class="card admCard st-${st}" data-id="${esc(l.id)}">` +
+  const chips = (isNews(l) ? [x("k_news")] : [x("w_" + l.who), l.topik && l.topik !== "0" ? "TOPIK " + l.topik : x("noTopik"), l.term, l.school]).filter(Boolean);
+  return `<article class="card admCard st-${st}${isNews(l) ? " isNews" : ""}" data-id="${esc(l.id)}">` +
     `<div class="admHead"><strong>${esc(l.name)}</strong><span class="admWhen">${esc(when)}</span></div>` +
     `<p class="admPhone">${esc(l.phone)}${tel ? ` · <a href="https://zalo.me/${tel}">Zalo</a>` : ""}</p>` +
     `<div class="chips">${chips.map(v => `<span>${esc(v)}</span>`).join("")}</div>` +
@@ -216,7 +252,7 @@ async function load() {
 async function csv(b) {
   const q = v => { v = String(v == null ? "" : v); if (/^[=+\-@]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"' };
   const cols = ["created_at", "name", "phone", "who", "topik", "term", "school", "status", "agency", "note"];
-  const txt = [cols.join(",")].concat(leads.map(l => cols.map(k => q(l[k])).join(","))).join("\n");
+  const txt = ["kind," + cols.join(",")].concat(leads.map(l => q(isNews(l) ? "news" : "lead") + "," + cols.map(k => q(k === "term" && isNews(l) ? "" : l[k])).join(","))).join("\n");
   try { await navigator.clipboard.writeText(txt); b.textContent = x("copied") } catch (e) { b.textContent = x("eCopy") }
   setTimeout(() => { if (b.isConnected) b.textContent = x("csv") }, 2500);
 }
@@ -235,6 +271,8 @@ function build() {
   d.addEventListener("click", async e => {
     const f2 = e.target.closest("[data-f]");
     if (f2) { flt = f2.dataset.f; stats(); list(); return }
+    const k2 = e.target.closest("[data-kind]");
+    if (k2) { kind = k2.dataset.kind; stats(); list(); return }
     if (e.target.id === "admCsv") return csv(e.target);
     if (e.target.id === "admInvCopy") { const b = e.target; try { await navigator.clipboard.writeText(INVITE); b.textContent = x("copied") } catch (er) { b.textContent = x("eCopy") } setTimeout(() => { if (b.isConnected) b.textContent = x("gCopy") }, 2500); return }
     if (e.target.id === "admDemo") { await seed(); return load() }
@@ -275,8 +313,10 @@ async function route() {
 function init() {
   const f = $("form");
   if (f) f.addEventListener("submit", submit, true);
+  if ($("tinForm")) $("tinForm").addEventListener("submit", submitNews);
+  document.addEventListener("click", prefill);
   build(); formFields();
-  new MutationObserver(() => { formFields(); render() }).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
+  new MutationObserver(() => { formFields(); render(); if ($("tinMsg")) $("tinMsg").textContent = "" }).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
   addEventListener("hashchange", route);
   route();
   probe().then(ok => { if (!ok && CFG) { LIVE = false; store = demoStore; route() } });

@@ -52,3 +52,9 @@
 .admGuide li{margin:6px 0}
 .admGuide small{display:block;color:var(--mute)}
 .admGuide pre{white-space:pre-wrap;font:inherit;font-size:14px;background:transparent;border:1px dashed var(--line);border-radius:10px;padding:10px;margin:8px 0}
+
+/* lọc theo loại đăng ký: tư vấn / nhận tin */
+.admKind{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.admKind button{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;color:var(--ink);cursor:pointer;min-height:44px}
+.admKind button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.admCard.isNews{border-left-style:dashed}
