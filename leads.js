@@ -31,7 +31,7 @@ vi: { who: "Bạn hiện là", w_g12: "Học sinh lớp 12", w_grad: "Đã tốt
   fErr: "Vui lòng điền họ tên, số điện thoại hợp lệ và đồng ý điều khoản.", fSent: "Đã gửi! Tư vấn viên sẽ liên hệ với bạn sớm.",
   fDemo: "Bản thử nghiệm: đã lưu trên máy này, chưa gửi về máy chủ.", fFail: "Gửi không thành công. Vui lòng thử lại.",
   tErr: "Vui lòng điền họ tên, số Zalo hợp lệ và đồng ý điều khoản.", tSent: "Đã đăng ký! Khi có tin mới, chúng tôi sẽ nhắn cho bạn qua Zalo.",
-  k_all: "Tất cả", k_lead: "Đăng ký tư vấn", k_news: "Nhận tin", kind: "Loại đăng ký",
+  k_all: "Tất cả", k_lead: "Đăng ký tư vấn", k_news: "Nhận tin", k_hoc: "Học viên tiếng Hàn", kind: "Loại đăng ký",
   staff: "Dành cho nhân viên", title: "Quản lý đăng ký tư vấn", back: "← Trang học sinh",
   mDemo: "Chế độ thử: dữ liệu chỉ lưu trong trình duyệt của máy này, chưa kết nối máy chủ và chưa có đăng nhập.",
   mLive: "Đã kết nối máy chủ. Chỉ nhân viên đã đăng nhập mới xem được dữ liệu.",
@@ -50,7 +50,7 @@ ko: { who: "현재 상황", w_g12: "고3 재학", w_grad: "고교 졸업", w_uni
   fErr: "이름과 올바른 전화번호를 넣고 동의에 체크하세요.", fSent: "신청 완료! 담당자가 곧 연락드립니다.",
   fDemo: "시제품: 이 기기에만 저장됐고 서버로는 전송되지 않았습니다.", fFail: "전송 실패. 다시 시도해 주세요.",
   tErr: "이름과 올바른 Zalo 번호를 넣고 동의에 체크하세요.", tSent: "등록 완료! 새 소식이 나오면 Zalo로 알려 드립니다.",
-  k_all: "전체", k_lead: "상담 신청", k_news: "소식 받기", kind: "신청 종류",
+  k_all: "전체", k_lead: "상담 신청", k_news: "소식 받기", k_hoc: "한국어 학습자", kind: "신청 종류",
   staff: "운영자 전용", title: "상담 신청 관리", back: "← 학생 화면",
   mDemo: "시험 모드: 신청 내용이 이 기기의 브라우저에만 저장됩니다. 서버 연결과 로그인은 아직 없습니다.",
   mLive: "서버에 연결됨. 로그인한 운영자만 볼 수 있습니다.",
@@ -124,6 +124,7 @@ const demoStore = {
   login: async () => {}, logout: () => {}, authed: () => true
 };
 let store = CFG ? liveStore : demoStore;
+window.DHA = { add: l => store.add(l), live: () => LIVE };
 /* Trang xem trước trên Claude chặn mọi kết nối ra ngoài (CSP) → tự chuyển về chế độ thử. Mất mạng thông thường thì vẫn giữ chế độ máy chủ. */
 const probe = () => new Promise(res => {
   if (!CFG) return res(false);
@@ -171,6 +172,8 @@ async function submit(e) {
 
 /* ---------- đăng ký nhận tin: chỉ họ tên + số Zalo ---------- */
 const NEWS = "news", isNews = l => l.term === NEWS;
+/* đăng ký học viên tiếng Hàn (hoc.js gửi qua window.DHA): term = "hoc" */
+const HOC = "hoc", isHoc = l => l.term === HOC, kindOf = l => isNews(l) ? NEWS : isHoc(l) ? HOC : "lead";
 async function submitNews(e) {
   e.preventDefault();
   const m = $("tinMsg"), say = (k, ok) => { m.textContent = x(k); m.style.color = ok ? "var(--green)" : "var(--red)" };
@@ -196,7 +199,7 @@ function prefill(e) {
 
 /* ---------- admin view ---------- */
 let leads = [], flt = "all", kind = "all", qs = "", err = "";
-const inKind = l => kind === "all" || (kind === NEWS) === isNews(l);
+const inKind = l => kind === "all" || kindOf(l) === kind;
 const stOf = l => ST.includes(l.status) ? l.status : "new";
 const msg = k => { const m = $("admMsg"); if (m) m.textContent = x(k) };
 
@@ -219,9 +222,9 @@ function render() {
   if (store.authed()) { stats(); list() }
 }
 function stats() {
-  const pool = leads.filter(inKind), n = { all: leads.length, news: leads.filter(isNews).length };
-  n.lead = n.all - n.news;
-  $("admKind").innerHTML = ["all", "lead", NEWS].map(k =>
+  const pool = leads.filter(inKind), n = { all: leads.length, news: leads.filter(isNews).length, hoc: leads.filter(isHoc).length };
+  n.lead = n.all - n.news - n.hoc;
+  $("admKind").innerHTML = ["all", "lead", NEWS, HOC].map(k =>
     `<button type="button" data-kind="${k}" aria-pressed="${kind === k}">${x("k_" + k)} <b>${n[k]}</b></button>`).join("");
   const c = k => k === "all" ? pool.length : pool.filter(l => stOf(l) === k).length;
   $("admStats").innerHTML = ["all"].concat(ST).map(k =>
@@ -234,8 +237,8 @@ function list() {
 function card(l) {
   const st = stOf(l), tel = String(l.phone || "").replace(/\D/g, "");
   const d = new Date(l.created_at), when = isNaN(d) ? "" : d.toLocaleString(lg() === "ko" ? "ko-KR" : "vi-VN", { dateStyle: "short", timeStyle: "short" });
-  const chips = (isNews(l) ? [x("k_news")] : [x("w_" + l.who), l.topik && l.topik !== "0" ? "TOPIK " + l.topik : x("noTopik"), l.term, l.school]).filter(Boolean);
-  return `<article class="card admCard st-${st}${isNews(l) ? " isNews" : ""}" data-id="${esc(l.id)}">` +
+  const chips = (isNews(l) ? [x("k_news")] : isHoc(l) ? [x("k_hoc")] : [x("w_" + l.who), l.topik && l.topik !== "0" ? "TOPIK " + l.topik : x("noTopik"), l.term, l.school]).filter(Boolean);
+  return `<article class="card admCard st-${st}${kindOf(l) !== "lead" ? " isNews" : ""}" data-id="${esc(l.id)}">` +
     `<div class="admHead"><strong>${esc(l.name)}</strong><span class="admWhen">${esc(when)}</span></div>` +
     `<p class="admPhone">${esc(l.phone)}${tel ? ` · <a href="https://zalo.me/${tel}">Zalo</a>` : ""}</p>` +
     `<div class="chips">${chips.map(v => `<span>${esc(v)}</span>`).join("")}</div>` +
@@ -252,7 +255,7 @@ async function load() {
 async function csv(b) {
   const q = v => { v = String(v == null ? "" : v); if (/^[=+\-@]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"' };
   const cols = ["created_at", "name", "phone", "who", "topik", "term", "school", "status", "agency", "note"];
-  const txt = ["kind," + cols.join(",")].concat(leads.map(l => q(isNews(l) ? "news" : "lead") + "," + cols.map(k => q(k === "term" && isNews(l) ? "" : l[k])).join(","))).join("\n");
+  const txt = ["kind," + cols.join(",")].concat(leads.map(l => q(kindOf(l)) + "," + cols.map(k => q(k === "term" && kindOf(l) !== "lead" ? "" : l[k])).join(","))).join("\n");
   try { await navigator.clipboard.writeText(txt); b.textContent = x("copied") } catch (e) { b.textContent = x("eCopy") }
   setTimeout(() => { if (b.isConnected) b.textContent = x("csv") }, 2500);
 }

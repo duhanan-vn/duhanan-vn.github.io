@@ -1,4 +1,4 @@
-/* Du Hàn An — Học tiếng Hàn: lộ trình TOPIK, tài liệu chính thức miễn phí, câu hỏi luyện tập (v2 · 2026-12-06: thêm khóa học từng bước)
+/* Du Hàn An — Học tiếng Hàn: lộ trình TOPIK, tài liệu chính thức miễn phí, câu hỏi luyện tập (v3 · 2026-12-06: khóa học từng bước Hangul + TOPIK 1, đăng ký học viên)
    Câu hỏi do Du Hàn An biên soạn, KHÔNG phải đề thi TOPIK chính thức.
    Mỗi câu: [đề, [4 lựa chọn], vị trí đáp án đúng, giải thích tiếng Việt, giải thích tiếng Hàn] */
 (() => {
@@ -87,11 +87,12 @@ const lg = () => document.documentElement.lang === "ko" ? "ko" : "vi";
 const x = k => TX[lg()][k];
 let cur = null, idx = 0, score = 0, picked = -1;
 
-/* ---------- Khóa học từng bước (v1 · 2026-12-06): chặng Hangul 6 bài, lưu tiến độ – điểm – chuỗi ngày học trên máy (localStorage "dhaHoc")
+/* ---------- Khóa học từng bước (v2 · 2026-12-06): chặng Hangul 6 bài + chặng TOPIK 1 8 bài; lưu tiến độ – điểm – chuỗi ngày học trên máy (localStorage "dhaHoc").
+   Chặng TOPIK 1 cần đăng ký học viên (họ tên + số Zalo, lưu bảng "leads" với term = "hoc" qua window.DHA của leads.js; không có đăng nhập).
    Mỗi câu: [loại, đề, đáp án đúng, [3 đáp án sai], giải thích Việt?, giải thích Hàn?] – đáp án được xáo trộn khi làm bài.
-   Loại: r = đọc chữ, w = chọn chữ theo âm, m = nghĩa của từ, t = câu hỏi kiến thức (đề và đáp án dạng [Việt, Hàn]). Dấu ’ = âm bật hơi. */
+   Loại: r = đọc chữ, w = chọn chữ theo âm, m = nghĩa của từ, v = chọn tiếng Hàn theo nghĩa, g = điền vào chỗ trống, t = câu hỏi kiến thức (đề dạng [Việt, Hàn]). Dấu ’ = âm bật hơi. */
 const PASS = 6, SKEY = "dhaHoc";
-const UNITS = [
+const UNITS_H = [
 { id: "h1", vi: "Nguyên âm cơ bản", ko: "기본 모음",
   tip: [["Mỗi âm tiết tiếng Hàn được viết thành một khối. Khi âm tiết bắt đầu bằng nguyên âm, phải viết thêm ㅇ (không đọc) ở phía trước: ㅏ → 아.", "한국어는 한 음절을 한 덩어리로 씁니다. 모음으로 시작하는 음절은 앞에 소리 없는 ㅇ을 붙입니다: ㅏ → 아."],
         ["Nguyên âm đứng (ㅏ ㅓ ㅣ) viết bên phải ㅇ, nguyên âm nằm (ㅗ ㅜ ㅡ) viết bên dưới.", "세로 모음(ㅏ ㅓ ㅣ)은 ㅇ의 오른쪽에, 가로 모음(ㅗ ㅜ ㅡ)은 아래에 씁니다."],
@@ -197,25 +198,181 @@ const UNITS = [
    ["m", "감사합니다", "Cảm ơn", ["Xin chào", "Xin lỗi", "Tạm biệt"]]
   ]}
 ];
+const UNITS_T = [
+{ id: "t1", vi: "Chào hỏi và giới thiệu bản thân", ko: "인사와 자기소개",
+  tip: [["Danh từ + 입니다 = “là …” (trang trọng), câu hỏi là 입니까? Cách nói lịch sự thân mật: 이에요 (sau patchim) / 예요 (không có patchim).", "명사 + 입니다(격식), 의문문은 입니까? 부드러운 말투는 이에요(받침 있음) / 예요(받침 없음)."],
+        ["은/는 đánh dấu chủ đề của câu: có patchim dùng 은, không có patchim dùng 는. 저는 = tôi thì…, 이름은 = tên thì…", "은/는은 문장의 주제를 나타냅니다. 받침이 있으면 은, 없으면 는."],
+        ["Phủ định: 이/가 아니에요 = “không phải là …”. 학생이 아니에요 = không phải là học sinh.", "부정은 ‘이/가 아니에요’: 학생이 아니에요."]],
+  words: [["저", "tôi (khiêm tốn)"], ["이름", "tên"], ["학생", "học sinh, sinh viên"], ["선생님", "giáo viên"], ["회사원", "nhân viên công ty"], ["친구", "bạn"], ["베트남 사람", "người Việt Nam"], ["한국 사람", "người Hàn Quốc"], ["네 / 아니요", "vâng / không"], ["반갑습니다", "rất vui được gặp"]],
+  ex: [["저는 란입니다. 베트남 사람입니다.", "Tôi là Lan. Tôi là người Việt Nam."], ["이름이 뭐예요?", "Bạn tên là gì?"], ["만나서 반갑습니다.", "Rất vui được gặp bạn."]],
+  q: [
+   ["g", "저는 학생___.", "입니다", ["있습니다", "합니다", "갑니다"], "Danh từ + 입니다 = “là …”. 저는 학생입니다 = Tôi là học sinh.", "명사 + 입니다. ‘저는 학생입니다.’"],
+   ["g", "저___ 베트남 사람입니다.", "는", ["은", "을", "에"], "저 không có patchim → 는.", "‘저’는 받침이 없으므로 ‘는’."],
+   ["g", "제 이름___ 란입니다.", "은", ["는", "를", "에서"], "이름 có patchim (ㅁ) → 은.", "‘이름’은 받침이 있으므로 ‘은’."],
+   ["g", "저는 의사___ 아니에요.", "가", ["이", "를", "에"], "의사 không có patchim → 가 아니에요 (không phải là bác sĩ).", "‘의사’는 받침이 없으므로 ‘가 아니에요’."],
+   ["g", "제 친구는 선생님___.", "이에요", ["예요", "있어요", "해요"], "선생님 có patchim → 이에요. Không có patchim thì dùng 예요.", "‘선생님’은 받침이 있으므로 ‘이에요’. 받침이 없으면 ‘예요’."],
+   ["m", "이름", "tên", ["tuổi", "quê", "nghề nghiệp"]],
+   ["m", "회사원", "nhân viên công ty", ["học sinh, sinh viên", "giáo viên", "bác sĩ"]],
+   ["v", "Rất vui được gặp bạn.", "만나서 반갑습니다.", ["감사합니다.", "죄송합니다.", "안녕히 가세요."]]
+  ]},
+{ id: "t2", vi: "Đồ vật và vị trí", ko: "물건과 위치",
+  tip: [["이/가 đánh dấu chủ ngữ: có patchim dùng 이, không có patchim dùng 가. 책이 있어요 = Có quyển sách.", "이/가는 주어를 나타냅니다. 받침이 있으면 이, 없으면 가: 책이 있어요."],
+        ["있어요 = có, ở; 없어요 = không có. Nơi tồn tại dùng 에: 집에 있어요 = ở nhà.", "있어요 / 없어요. 존재하는 장소에는 ‘에’: 집에 있어요."],
+        ["이것 / 그것 / 저것 = cái này / cái đó / cái kia. 여기 / 거기 / 저기 = ở đây / ở đó / ở kia. 어디 = ở đâu.", "이것 / 그것 / 저것, 여기 / 거기 / 저기, 어디."]],
+  words: [["책", "sách"], ["가방", "cặp, túi"], ["의자", "ghế"], ["책상", "bàn học"], ["집", "nhà"], ["학교", "trường học"], ["화장실", "nhà vệ sinh"], ["위", "trên"], ["아래", "dưới"], ["앞", "trước"], ["뒤", "sau"], ["옆", "bên cạnh"], ["안", "trong"], ["밖", "ngoài"]],
+  ex: [["가방이 책상 위에 있어요.", "Cái cặp ở trên bàn."], ["화장실이 어디에 있어요?", "Nhà vệ sinh ở đâu?"], ["돈이 없어요.", "Tôi không có tiền."]],
+  q: [
+   ["g", "가방___ 있어요.", "이", ["가", "을", "에서"], "가방 có patchim → 이.", "‘가방’은 받침이 있으므로 ‘이’."],
+   ["g", "의자___ 없어요.", "가", ["이", "를", "에서"], "의자 không có patchim → 가.", "‘의자’는 받침이 없으므로 ‘가’."],
+   ["g", "책이 책상 위___ 있어요.", "에", ["에서", "를", "이"], "Nơi tồn tại (있어요 / 없어요) dùng 에.", "존재하는 장소(있어요 / 없어요)에는 ‘에’를 씁니다."],
+   ["m", "옆", "bên cạnh", ["trên", "sau", "trong"]],
+   ["m", "뒤", "sau", ["trước", "dưới", "ngoài"]],
+   ["v", "ở đây", "여기", ["거기", "저기", "어디"]],
+   ["m", "화장실", "nhà vệ sinh", ["phòng học", "thư viện", "nhà bếp"]],
+   ["g", "학교가 어디___ 있어요?", "에", ["를", "가", "와"], "어디에 있어요? = ở đâu?", "‘어디에 있어요?’ 위치를 묻는 표현."]
+  ]},
+{ id: "t3", vi: "Số đếm, giờ và ngày", ko: "숫자·시간·날짜",
+  tip: [["Tiếng Hàn có hai hệ số. Số Hán Hàn: 일, 이, 삼, 사, 오, 육, 칠, 팔, 구, 십 – dùng cho ngày tháng, phút, tiền, số điện thoại.", "한자어 수: 일, 이, 삼, 사, 오, 육, 칠, 팔, 구, 십 – 날짜, 분, 돈, 전화번호에 씁니다."],
+        ["Số thuần Hàn: 하나, 둘, 셋, 넷, 다섯, 여섯, 일곱, 여덟, 아홉, 열 – dùng cho giờ, tuổi, đếm đồ vật. Trước danh từ đơn vị: 한, 두, 세, 네.", "고유어 수: 하나, 둘, 셋, 넷, 다섯, 여섯, 일곱, 여덟, 아홉, 열 – 시, 나이, 개수에 씁니다. 단위 앞에서는 한, 두, 세, 네."],
+        ["Giờ dùng số thuần Hàn, phút dùng số Hán Hàn: 세 시 십 분 = 3 giờ 10 phút.", "시는 고유어 수, 분은 한자어 수: 세 시 십 분."],
+        ["Thời điểm + 에: 세 시에 = lúc 3 giờ, 월요일에 = vào thứ Hai. Riêng 오늘, 내일, 어제, 지금 không dùng 에.", "시간 + 에: 세 시에, 월요일에. 오늘, 내일, 어제, 지금에는 ‘에’를 붙이지 않습니다."]],
+  words: [["시", "giờ"], ["분", "phút"], ["오전", "buổi sáng (a.m.)"], ["오후", "buổi chiều (p.m.)"], ["오늘", "hôm nay"], ["내일", "ngày mai"], ["어제", "hôm qua"], ["지금", "bây giờ"], ["월요일", "thứ Hai"], ["토요일", "thứ Bảy"], ["일요일", "Chủ nhật"], ["몇", "mấy"], ["살", "tuổi"]],
+  ex: [["지금 몇 시예요?", "Bây giờ là mấy giờ?"], ["오후 두 시 삼십 분이에요.", "2 giờ 30 phút chiều."], ["저는 열여덟 살이에요.", "Tôi 18 tuổi."]],
+  q: [
+   ["m", "삼", "3", ["2", "4", "5"]],
+   ["m", "다섯", "5", ["4", "6", "7"]],
+   ["t", ["“3 giờ” tiếng Hàn nói thế nào?", "‘3시’를 한국어로 어떻게 말하나요?"], "세 시", ["삼 시", "셋 시", "세 분"], "Giờ dùng số thuần Hàn, và 셋 → 세 trước 시.", "시는 고유어 수로 말하고, 셋은 ‘시’ 앞에서 ‘세’가 됩니다."],
+   ["t", ["“10 phút” tiếng Hàn nói thế nào?", "‘10분’을 한국어로 어떻게 말하나요?"], "십 분", ["열 분", "십 시", "열 시"], "Phút dùng số Hán Hàn: 십 분.", "분은 한자어 수로 말합니다: 십 분."],
+   ["g", "지금 몇 ___예요?", "시", ["살", "번", "층"], "지금 몇 시예요? = Bây giờ là mấy giờ?", "‘지금 몇 시예요?’ 시간을 묻는 표현."],
+   ["m", "내일", "ngày mai", ["hôm qua", "hôm nay", "bây giờ"]],
+   ["m", "토요일", "thứ Bảy", ["thứ Hai", "Chủ nhật", "thứ Sáu"]],
+   ["g", "월요일___ 학교에 가요.", "에", ["을", "이", "에서"], "Thời điểm + 에: 월요일에 = vào thứ Hai.", "시간 + 에: 월요일에."]
+  ]},
+{ id: "t4", vi: "Sinh hoạt hằng ngày", ko: "일상생활",
+  tip: [["Đuôi lịch sự thân mật -아요/-어요: gốc có nguyên âm ㅏ, ㅗ thì + 아요 (가다 → 가요, 보다 → 봐요); các gốc khác + 어요 (먹다 → 먹어요); 하다 → 해요.", "-아요/-어요: 어간 모음이 ㅏ, ㅗ이면 아요(가다 → 가요, 보다 → 봐요), 그 밖에는 어요(먹다 → 먹어요), 하다 → 해요."],
+        ["을/를 đánh dấu tân ngữ: có patchim dùng 을, không có patchim dùng 를. 밥을 먹어요 = ăn cơm.", "을/를은 목적어를 나타냅니다. 받침이 있으면 을, 없으면 를: 밥을 먹어요."],
+        ["에서 = nơi diễn ra hành động: 도서관에서 공부해요. 에 = nơi đến: 학교에 가요.", "에서는 행동이 일어나는 장소(도서관에서 공부해요), 에는 도착점(학교에 가요)."]],
+  words: [["가다", "đi"], ["오다", "đến"], ["먹다", "ăn"], ["마시다", "uống"], ["보다", "xem, nhìn"], ["읽다", "đọc"], ["자다", "ngủ"], ["공부하다", "học"], ["일하다", "làm việc"], ["만나다", "gặp"], ["도서관", "thư viện"], ["영화", "phim"]],
+  ex: [["저는 도서관에서 한국어를 공부해요.", "Tôi học tiếng Hàn ở thư viện."], ["친구를 만나요.", "Tôi gặp bạn."], ["아침에 커피를 마셔요.", "Buổi sáng tôi uống cà phê."]],
+  q: [
+   ["g", "저는 밥___ 먹어요.", "을", ["를", "이", "에"], "Tân ngữ có patchim (밥) dùng 을.", "받침이 있는 목적어 뒤에는 ‘을’."],
+   ["g", "커피___ 마셔요.", "를", ["을", "에", "에서"], "Tân ngữ không có patchim (커피) dùng 를.", "받침이 없는 목적어 뒤에는 ‘를’."],
+   ["g", "도서관___ 공부해요.", "에서", ["에", "를", "이"], "Nơi diễn ra hành động dùng 에서.", "행동이 일어나는 장소에는 ‘에서’."],
+   ["g", "저는 학교___ 가요.", "에", ["이", "는", "와"], "Nơi đến + 에 가요: 학교에 가요 = đi đến trường.", "도착점 + 에 가요: 학교에 가요."],
+   ["t", ["“먹다” chia đuôi -아요/-어요 thành gì?", "‘먹다’를 -아요/-어요로 바꾸면?"], "먹어요", ["먹아요", "먹해요", "먹요"], "Gốc 먹 không có ㅏ, ㅗ → + 어요 = 먹어요.", "어간 ‘먹’의 모음이 ㅏ, ㅗ가 아니므로 ‘어요’ → 먹어요."],
+   ["t", ["“공부하다” chia đuôi -아요/-어요 thành gì?", "‘공부하다’를 -아요/-어요로 바꾸면?"], "공부해요", ["공부하요", "공부하아요", "공부헤요"], "하다 → 해요.", "하다 → 해요."],
+   ["m", "마시다", "uống", ["ăn", "ngủ", "đọc"]],
+   ["m", "만나다", "gặp", ["đi", "đến", "xem, nhìn"]]
+  ]},
+{ id: "t5", vi: "Mua sắm và gọi món", ko: "쇼핑과 주문",
+  tip: [["Đơn vị đếm (dùng với số thuần Hàn): 개 (đồ vật), 명 (người), 병 (chai), 잔 (ly, cốc), 권 (quyển), 마리 (con vật). 사과 세 개 = ba quả táo.", "단위 명사(고유어 수와 함께): 개(물건), 명(사람), 병, 잔, 권(책), 마리(동물). 사과 세 개."],
+        ["Danh từ + 주세요 = “cho tôi …”. 물 한 병 주세요 = Cho tôi một chai nước.", "명사 + 주세요: 물 한 병 주세요."],
+        ["Hỏi giá: 얼마예요? Tiền dùng số Hán Hàn: 백 = 100, 천 = 1.000, 만 = 10.000. 오천 원 = 5.000 won.", "가격은 ‘얼마예요?’로 묻습니다. 돈은 한자어 수: 백, 천, 만. 오천 원."],
+        ["하고 = “và” giữa hai danh từ: 빵하고 우유 = bánh mì và sữa.", "하고는 명사와 명사를 잇습니다: 빵하고 우유."]],
+  words: [["얼마", "bao nhiêu"], ["원", "won"], ["물", "nước"], ["빵", "bánh mì"], ["사과", "táo"], ["김치", "kim chi"], ["비싸다", "đắt"], ["싸다", "rẻ"], ["맛있다", "ngon"], ["사다", "mua"], ["식당", "quán ăn, nhà hàng"], ["가게", "cửa hàng"]],
+  ex: [["이거 얼마예요?", "Cái này bao nhiêu tiền?"], ["커피 두 잔 주세요.", "Cho tôi hai ly cà phê."], ["김치가 맛있어요.", "Kim chi ngon."]],
+  q: [
+   ["g", "사과 세 ___ 주세요.", "개", ["명", "권", "마리"], "개 đếm đồ vật. 명 đếm người, 권 đếm sách, 마리 đếm con vật.", "물건은 ‘개’. 사람은 ‘명’, 책은 ‘권’, 동물은 ‘마리’."],
+   ["g", "커피 한 ___ 주세요.", "잔", ["권", "명", "마리"], "잔 đếm ly, cốc đồ uống.", "컵에 담긴 음료는 ‘잔’으로 셉니다."],
+   ["g", "학생이 두 ___ 있어요.", "명", ["개", "병", "권"], "명 đếm người.", "사람은 ‘명’으로 셉니다."],
+   ["t", ["“5.000 won” tiếng Hàn nói thế nào?", "‘5,000원’을 한국어로 어떻게 말하나요?"], "오천 원", ["다섯천 원", "오백 원", "오만 원"], "Tiền dùng số Hán Hàn: 오 (5) + 천 (1.000) = 오천 원.", "돈은 한자어 수로 말합니다: 오 + 천 = 오천 원."],
+   ["v", "Cái này bao nhiêu tiền?", "이거 얼마예요?", ["이거 뭐예요?", "이거 주세요.", "어디에 있어요?"]],
+   ["m", "비싸다", "đắt", ["rẻ", "ngon", "to, lớn"]],
+   ["m", "맛있다", "ngon", ["đắt", "rẻ", "nhiều"]],
+   ["g", "빵___ 우유를 사요.", "하고", ["을", "에서", "이"], "하고 = “và” giữa hai danh từ: 빵하고 우유.", "명사와 명사를 이을 때 ‘하고’: 빵하고 우유."]
+  ]},
+{ id: "t6", vi: "Quá khứ và tương lai", ko: "과거와 미래",
+  tip: [["Quá khứ -았어요/-었어요: 가다 → 갔어요, 먹다 → 먹었어요, 하다 → 했어요.", "과거 -았어요/-었어요: 가다 → 갔어요, 먹다 → 먹었어요, 하다 → 했어요."],
+        ["Tương lai, dự định -(으)ㄹ 거예요: gốc không có patchim + ㄹ 거예요 (가다 → 갈 거예요), có patchim + 을 거예요 (먹다 → 먹을 거예요).", "미래·계획 -(으)ㄹ 거예요: 받침이 없으면 ㄹ 거예요(갈 거예요), 있으면 을 거예요(먹을 거예요)."],
+        ["Từ chỉ thời gian giúp chọn thì: 어제, 지난주, 작년 → quá khứ; 내일, 다음 주, 내년 → tương lai.", "시간 표현으로 시제를 고릅니다: 어제, 지난주, 작년 → 과거 / 내일, 다음 주, 내년 → 미래."]],
+  words: [["지난주", "tuần trước"], ["다음 주", "tuần sau"], ["주말", "cuối tuần"], ["작년", "năm ngoái"], ["내년", "năm sau"], ["여행", "du lịch"], ["시험", "kỳ thi"], ["숙제", "bài tập về nhà"], ["배우다", "học (một kỹ năng)"], ["쉬다", "nghỉ ngơi"]],
+  ex: [["어제 친구를 만났어요.", "Hôm qua tôi đã gặp bạn."], ["내년에 한국에 갈 거예요.", "Năm sau tôi sẽ đi Hàn Quốc."], ["주말에 뭐 했어요?", "Cuối tuần bạn đã làm gì?"]],
+  q: [
+   ["g", "어제 친구를 ___.", "만났어요", ["만나요", "만날 거예요", "만나고 있어요"], "어제 (hôm qua) → thì quá khứ: 만났어요.", "‘어제’이므로 과거 → 만났어요."],
+   ["g", "내일 영화를 ___.", "볼 거예요", ["봤어요", "봤습니다", "보고 있었어요"], "내일 (ngày mai) → thì tương lai: 볼 거예요.", "‘내일’이므로 미래 → 볼 거예요."],
+   ["t", ["“먹다” ở thì quá khứ là gì?", "‘먹다’의 과거형은?"], "먹었어요", ["먹았어요", "먹했어요", "먹을 거예요"], "Gốc 먹 không có ㅏ, ㅗ → 먹었어요.", "어간 ‘먹’의 모음이 ㅏ, ㅗ가 아니므로 ‘었어요’ → 먹었어요."],
+   ["t", ["“하다” ở thì quá khứ là gì?", "‘하다’의 과거형은?"], "했어요", ["하었어요", "핬어요", "할 거예요"], "하다 → 했어요.", "하다 → 했어요."],
+   ["g", "주말에 책을 ___ 거예요.", "읽을", ["읽를", "읽어", "읽고"], "읽다 có patchim → 읽을 거예요.", "‘읽다’는 받침이 있으므로 ‘읽을 거예요’."],
+   ["m", "지난주", "tuần trước", ["tuần sau", "cuối tuần", "năm ngoái"]],
+   ["m", "내년", "năm sau", ["năm ngoái", "tuần sau", "ngày mai"]],
+   ["m", "시험", "kỳ thi", ["bài tập về nhà", "du lịch", "lớp học"]]
+  ]},
+{ id: "t7", vi: "Mong muốn và phủ định", ko: "희망과 부정",
+  tip: [["Động từ + 고 싶어요 = “muốn …”: 한국에 가고 싶어요 = Tôi muốn đi Hàn Quốc.", "동사 + 고 싶어요: 한국에 가고 싶어요."],
+        ["Phủ định ngắn: 안 + động từ/tính từ = “không …” (안 가요). 못 + động từ = “không thể …” (못 가요). Với động từ 하다: 공부 안 해요, 공부 못 해요.", "짧은 부정: 안 + 동사/형용사(안 가요), 못 + 동사(못 가요). ‘하다’ 동사는 공부 안 해요, 공부 못 해요."],
+        ["Phủ định dài: gốc + 지 않아요 = “không …”: 먹지 않아요.", "긴 부정: 어간 + 지 않아요(먹지 않아요)."],
+        ["Gốc + 지 마세요 = “xin đừng …”: 여기에 앉지 마세요.", "어간 + 지 마세요: 여기에 앉지 마세요."]],
+  words: [["좋아하다", "thích"], ["싫어하다", "ghét, không thích"], ["알다", "biết"], ["모르다", "không biết"], ["바쁘다", "bận"], ["아프다", "đau, ốm"], ["피곤하다", "mệt"], ["시간", "thời gian"], ["돈", "tiền"], ["한국어", "tiếng Hàn"], ["운동하다", "tập thể dục"], ["수영하다", "bơi"]],
+  ex: [["한국어를 배우고 싶어요.", "Tôi muốn học tiếng Hàn."], ["저는 수영을 못 해요.", "Tôi không biết bơi."], ["고기를 안 먹어요.", "Tôi không ăn thịt."]],
+  q: [
+   ["g", "한국어를 ___ 싶어요.", "배우고", ["배워서", "배우면", "배우지"], "Động từ + 고 싶어요 = “muốn …”.", "동사 + ‘-고 싶어요’ = 희망 표현."],
+   ["g", "여기에 ___ 마세요.", "앉지", ["앉고", "앉아", "앉게"], "Gốc + 지 마세요 = “xin đừng …”.", "어간 + ‘-지 마세요’ = 금지 표현."],
+   ["g", "저는 고기를 ___ 먹어요.", "안", ["않", "아니", "없"], "안 + động từ = “không …”. 않 chỉ dùng trong -지 않아요.", "안 + 동사. ‘않’은 ‘-지 않아요’에서만 씁니다."],
+   ["g", "오늘은 학교에 가지 ___.", "않아요", ["안아요", "아니에요", "없어요"], "Gốc + 지 않아요 = “không …”: 가지 않아요.", "어간 + ‘-지 않아요’: 가지 않아요."],
+   ["t", ["“못 가요” nghĩa là gì?", "‘못 가요’는 무슨 뜻인가요?"], ["Không thể đi", "갈 수 없다"],
+     [["Không muốn đi", "가고 싶지 않다"], ["Xin đừng đi", "가지 마세요"], ["Đã đi rồi", "이미 갔다"]],
+     "못 = không thể (không có khả năng hoặc hoàn cảnh không cho phép). 안 = không (theo ý muốn).", "‘못’은 능력이나 상황 때문에 할 수 없음을, ‘안’은 의지에 따른 부정을 나타냅니다."],
+   ["m", "좋아하다", "thích", ["ghét, không thích", "biết", "mệt"]],
+   ["m", "모르다", "không biết", ["biết", "bận", "quên"]],
+   ["m", "피곤하다", "mệt", ["bận", "đau, ốm", "đói"]]
+  ]},
+{ id: "t8", vi: "Nối câu và nêu lý do", ko: "문장 연결과 이유",
+  tip: [["-고 = “và, rồi” (liệt kê hoặc việc nối tiếp): 밥을 먹고 학교에 가요.", "-고: 나열하거나 이어지는 일(밥을 먹고 학교에 가요)."],
+        ["-지만 = “nhưng”: 한국어는 어렵지만 재미있어요.", "-지만: 대조(한국어는 어렵지만 재미있어요)."],
+        ["-아서/-어서 = “vì … nên …”: 비가 와서 집에 있어요. Không dùng trước câu mệnh lệnh, đề nghị.", "-아서/-어서: 이유(비가 와서 집에 있어요). 명령·권유 앞에는 쓰지 않습니다."],
+        ["-(으)니까 = “vì …”, dùng được trước câu mệnh lệnh, đề nghị: 비가 오니까 우산을 가져가세요.", "-(으)니까: 이유. 명령·권유 앞에 쓸 수 있습니다(비가 오니까 우산을 가져가세요)."],
+        ["그리고 (và), 그래서 (vì vậy), 하지만 (nhưng) dùng để nối hai câu.", "그리고, 그래서, 하지만은 두 문장을 잇습니다."]],
+  words: [["그리고", "và"], ["그래서", "vì vậy"], ["하지만", "nhưng"], ["왜", "tại sao"], ["비", "mưa"], ["우산", "ô, dù"], ["날씨", "thời tiết"], ["어렵다", "khó"], ["쉽다", "dễ"], ["재미있다", "thú vị, hay"], ["덥다", "nóng"], ["춥다", "lạnh"], ["병원", "bệnh viện"]],
+  ex: [["한국어는 어렵지만 재미있어요.", "Tiếng Hàn khó nhưng thú vị."], ["비가 와서 집에 있어요.", "Vì trời mưa nên tôi ở nhà."], ["날씨가 추우니까 옷을 많이 입으세요.", "Trời lạnh nên hãy mặc nhiều áo."]],
+  q: [
+   ["g", "밥을 먹___ 학교에 가요.", "고", ["지", "을", "에"], "-고 = “rồi”: ăn cơm rồi đi học.", "-고: 밥을 먹은 다음 학교에 갑니다."],
+   ["g", "한국어는 어렵___ 재미있어요.", "지만", ["어서", "으니까", "을"], "-지만 = “nhưng”: khó nhưng thú vị.", "-지만: 어렵다 ↔ 재미있다(대조)."],
+   ["g", "비가 ___ 우산을 가져가세요.", "오니까", ["와서", "오지만", "오고"], "Khi vế sau là câu mệnh lệnh, đề nghị, lý do dùng -(으)니까, không dùng -아서/-어서.", "뒤에 명령·권유가 오면 이유는 ‘-(으)니까’. ‘-아서/-어서’는 쓸 수 없습니다."],
+   ["g", "머리가 ___ 병원에 갔어요.", "아파서", ["아프지만", "아프면", "아프지"], "-아서/-어서 = “vì … nên …”: 아프다 → 아파서.", "-아서/-어서(이유): 아프다 → 아파서."],
+   ["v", "vì vậy", "그래서", ["그리고", "하지만", "왜"]],
+   ["m", "어렵다", "khó", ["dễ", "thú vị, hay", "lạnh"]],
+   ["m", "날씨", "thời tiết", ["mưa", "ô, dù", "mùa"]],
+   ["m", "우산", "ô, dù", ["mưa", "áo", "giày"]]
+  ]}
+];
+const STAGES = [{ id: "h", t: "st1", units: UNITS_H }, { id: "t", t: "st2", units: UNITS_T, reg: true }];
 const CX = {
-vi: { cH: "🎓 Khóa học từng bước", cSub: "Học theo thứ tự: qua bài kiểm tra thì mở bài tiếp theo. Tiến độ và điểm được lưu trên máy này, không cần đăng ký.",
+vi: { cH: "🎓 Khóa học từng bước", cSub: "Học theo thứ tự: qua bài kiểm tra thì mở bài tiếp theo. Tiến độ và điểm được lưu trên máy này.",
   st1: "Chặng 1 · Bảng chữ Hangul", st2: "Chặng 2 · TOPIK 1", st3: "Chặng 3 · TOPIK 2", soon: "Sắp mở", unitN: "bài",
   sToday: n => `🔥 ${n} ngày học liên tiếp`, sKeep: n => `🔥 ${n} ngày liên tiếp – học một bài hôm nay để giữ chuỗi!`, sNone: "Học một bài hôm nay để bắt đầu chuỗi ngày học.",
-  best: "Điểm cao nhất", need: "cần 6/8", start: "Bắt đầu học", locked: "Qua bài trước để mở",
-  lesson: "Bài", hear: "Chạm vào chữ để nghe phát âm.", words: "Từ vựng trong bài", toQuiz: "Làm bài kiểm tra (8 câu)", back: "← Danh sách bài",
-  askR: "Chữ này đọc thế nào?", askW: "Chữ nào đọc là âm này?", askM: "Từ này nghĩa là gì?",
-  pass: "Đạt! Bài tiếp theo đã được mở.", passLast: "Chúc mừng! Bạn đã hoàn thành bảng chữ Hangul.", fail: "Chưa đạt (cần 6/8). Xem lại bài rồi thử lại nhé.",
+  best: "Điểm cao nhất", need: "cần 6/8", start: "Bắt đầu học", locked: "Qua bài trước để mở", regLock: "Đăng ký học viên (miễn phí) để mở",
+  lesson: "Bài", hear: "Chạm vào chữ để nghe phát âm.", words: "Từ vựng trong bài", ex: "Câu mẫu", toQuiz: "Làm bài kiểm tra (8 câu)", back: "← Danh sách bài",
+  askR: "Chữ này đọc thế nào?", askW: "Chữ nào đọc là âm này?", askM: "Từ này nghĩa là gì?", askG: "Chọn đáp án đúng để điền vào chỗ trống.", askV: "Câu hoặc từ tiếng Hàn nào có nghĩa này?",
+  pass: "Đạt! Bài tiếp theo đã được mở.", passLast: "Chúc mừng! Bạn đã hoàn thành chặng này.", fail: "Chưa đạt (cần 6/8). Xem lại bài rồi thử lại nhé.",
   nextU: "Bài tiếp theo", retry: "Làm lại", review: "Xem lại bài",
-  doneH: "🎉 Bạn đã đọc được chữ Hàn!", doneS: "Chặng TOPIK 1 đang được chuẩn bị. Đăng ký nhận tin để biết khi có bài mới.", doneL: "Đăng ký nhận tin" },
-ko: { cH: "🎓 단계별 학습 과정", cSub: "순서대로 공부합니다. 확인 문제를 통과하면 다음 단원이 열립니다. 진도와 점수는 이 기기에 저장되며 가입은 필요 없습니다.",
+  doneH: "🎉 Bạn đã đọc được chữ Hàn!", doneS: "Tiếp tục với chặng TOPIK 1: từ vựng và ngữ pháp sơ cấp.", goT: "Bắt đầu chặng TOPIK 1",
+  done2H: "🎉 Bạn đã hoàn thành chặng TOPIK 1!", done2S: "Chặng TOPIK 2 đang được chuẩn bị. Trong lúc chờ, hãy thử phần Luyện tập nhanh ở bên dưới.",
+  invH: "Bạn đang học rất đều!", invS: "Đăng ký học viên miễn phí để mở sẵn chặng TOPIK 1 và nhận thông báo qua Zalo khi có bài mới.", invYes: "Đăng ký học viên", invNo: "Để sau",
+  reged: "✓ Đã đăng ký học viên",
+  regH: "Đăng ký học viên (miễn phí)", regS: "Chặng TOPIK 1 dành cho học viên đã đăng ký. Chỉ cần họ tên và số Zalo, không cần mật khẩu. Tiến độ học vẫn được lưu trên máy này.",
+  regNm: "Họ và tên", regPh: "Số Zalo",
+  regAgree: "Tôi đồng ý để Du Hàn An (đơn vị vận hành: Công ty TNHH NUTERRA VIETNAM) dùng họ tên và số Zalo của tôi để ghi nhận đăng ký học viên và nhắn thông báo về khóa học tiếng Hàn, và lưu thông tin trên máy chủ đặt tại Singapore. Tôi có thể yêu cầu dừng hoặc xóa bất cứ lúc nào.",
+  regNews: "Tôi cũng muốn nhận tin học bổng và lịch tuyển sinh qua Zalo (không bắt buộc).",
+  pol: "Chính sách bảo vệ dữ liệu cá nhân", u16: "Nếu bạn dưới 16 tuổi, vui lòng nhờ cha mẹ hoặc người giám hộ đăng ký thay.",
+  regSend: "Đăng ký và bắt đầu học", regErr: "Vui lòng điền họ tên, số Zalo hợp lệ và đồng ý điều khoản.", regFail: "Gửi không thành công. Vui lòng thử lại.", regBusy: "Đang gửi…" },
+ko: { cH: "🎓 단계별 학습 과정", cSub: "순서대로 공부합니다. 확인 문제를 통과하면 다음 단원이 열립니다. 진도와 점수는 이 기기에 저장됩니다.",
   st1: "1단계 · 한글", st2: "2단계 · TOPIK 1급", st3: "3단계 · TOPIK 2급", soon: "준비 중", unitN: "단원",
   sToday: n => `🔥 ${n}일 연속 학습`, sKeep: n => `🔥 ${n}일 연속 – 오늘 한 단원을 풀면 이어집니다!`, sNone: "오늘 한 단원을 풀고 연속 학습을 시작해 보세요.",
-  best: "최고 점수", need: "6/8 이상 통과", start: "공부 시작", locked: "앞 단원을 통과하면 열립니다",
-  lesson: "단원", hear: "글자를 누르면 발음을 들을 수 있습니다.", words: "이 단원의 단어", toQuiz: "확인 문제 풀기 (8문제)", back: "← 단원 목록",
-  askR: "이 글자는 어떻게 읽나요?", askW: "이 소리로 읽는 글자는?", askM: "이 단어의 뜻은?",
-  pass: "통과! 다음 단원이 열렸습니다.", passLast: "축하합니다! 한글 단계를 모두 마쳤습니다.", fail: "아직 통과하지 못했습니다(6/8 이상). 단원을 다시 보고 도전해 보세요.",
+  best: "최고 점수", need: "6/8 이상 통과", start: "공부 시작", locked: "앞 단원을 통과하면 열립니다", regLock: "학습자 등록(무료) 후 열립니다",
+  lesson: "단원", hear: "글자를 누르면 발음을 들을 수 있습니다.", words: "이 단원의 단어", ex: "예문", toQuiz: "확인 문제 풀기 (8문제)", back: "← 단원 목록",
+  askR: "이 글자는 어떻게 읽나요?", askW: "이 소리로 읽는 글자는?", askM: "이 단어의 뜻은?", askG: "빈칸에 알맞은 것을 고르세요.", askV: "이 뜻에 맞는 한국어는?",
+  pass: "통과! 다음 단원이 열렸습니다.", passLast: "축하합니다! 이 단계를 모두 마쳤습니다.", fail: "아직 통과하지 못했습니다(6/8 이상). 단원을 다시 보고 도전해 보세요.",
   nextU: "다음 단원", retry: "다시 풀기", review: "단원 다시 보기",
-  doneH: "🎉 이제 한글을 읽을 수 있습니다!", doneS: "TOPIK 1급 단계를 준비하고 있습니다. 소식 받기를 신청하면 새 단원이 열릴 때 알려 드립니다.", doneL: "소식 받기 신청" }
+  doneH: "🎉 이제 한글을 읽을 수 있습니다!", doneS: "TOPIK 1급 단계에서 초급 어휘와 문법을 이어서 공부하세요.", goT: "TOPIK 1급 단계 시작",
+  done2H: "🎉 TOPIK 1급 단계를 모두 마쳤습니다!", done2S: "TOPIK 2급 단계를 준비하고 있습니다. 그동안 아래 ‘빠른 연습’을 풀어 보세요.",
+  invH: "꾸준히 잘하고 있어요!", invS: "무료 학습자 등록을 하면 TOPIK 1급 단계가 미리 열리고, 새 단원이 나올 때 Zalo로 알려 드립니다.", invYes: "학습자 등록", invNo: "나중에",
+  reged: "✓ 학습자 등록 완료",
+  regH: "학습자 등록 (무료)", regS: "TOPIK 1급 단계는 등록한 학습자에게 열립니다. 이름과 Zalo 번호만 있으면 되고 비밀번호는 없습니다. 학습 진도는 계속 이 기기에 저장됩니다.",
+  regNm: "이름", regPh: "Zalo 번호",
+  regAgree: "학습자 등록을 기록하고 한국어 학습 과정 안내를 보내기 위해 Du Hàn An(운영: NUTERRA VIETNAM 유한회사)이 내 이름과 Zalo 번호를 이용하고, 싱가포르에 있는 서버에 보관하는 데 동의합니다. 언제든 중단이나 삭제를 요청할 수 있습니다.",
+  regNews: "장학금·모집 일정 소식도 Zalo로 받고 싶습니다 (선택).",
+  pol: "개인정보 처리방침", u16: "16세 미만은 부모나 보호자가 대신 등록해 주십시오.",
+  regSend: "등록하고 공부 시작", regErr: "이름과 올바른 Zalo 번호를 넣고 동의에 체크하세요.", regFail: "전송 실패. 다시 시도해 주세요.", regBusy: "전송 중…" }
 };
 
 let mem = null;
@@ -231,43 +388,71 @@ const day = off => { const d = new Date(); d.setDate(d.getDate() - (off || 0)); 
 const touch = () => { const m = load(), t = day(); if (m.last === t) return; m.n = m.last === day(1) ? (+m.n || 0) + 1 : 1; m.last = t };
 const bestOf = id => { const r = load().u[id]; return r && typeof r.b === "number" ? r.b : -1 };
 const passed = id => bestOf(id) >= PASS;
-const isOpen = i => i === 0 || passed(UNITS[i - 1].id);
+const doneIn = s => STAGES[s].units.filter(u => passed(u.id)).length;
+const isReg = () => load().reg === 1;
+const isOpen = (s, i) => i === 0 || passed(STAGES[s].units[i - 1].id);
 const tr = v => Array.isArray(v) ? v[lg() === "ko" ? 1 : 0] : v;
 
-let cv = { view: "list", u: 0, i: 0, score: 0, picked: -1, ord: [] };
+let cv = { view: "list", s: 0, u: 0, i: 0, score: 0, picked: -1, ord: [], after: null, msg: "", busy: false };
+const unit = () => STAGES[cv.s].units[cv.u];
 let voice = null;
 const pickVoice = () => { try { voice = (speechSynthesis.getVoices() || []).find(v => /^ko/i.test(v.lang)) || null } catch (e) { voice = null } };
 const speak = s => { if (!voice) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(s); u.lang = "ko-KR"; u.voice = voice; u.rate = .8; speechSynthesis.speak(u) } catch (e) {} };
 const shuffle = () => { const a = [0, 1, 2, 3]; for (let i = 3; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]] } return a };
-const startQuiz = () => { cv.view = "quiz"; cv.i = 0; cv.score = 0; cv.picked = -1; cv.ord = UNITS[cv.u].q.map(shuffle) };
+const startQuiz = () => { cv.view = "quiz"; cv.i = 0; cv.score = 0; cv.picked = -1; cv.ord = unit().q.map(shuffle) };
+const openUnit = (s, i) => {
+  if (!STAGES[s] || !STAGES[s].units[i] || !isOpen(s, i)) return;
+  if (STAGES[s].reg && !isReg()) { cv.after = { s, u: i }; cv.msg = ""; cv.view = "reg"; return }
+  cv.s = s; cv.u = i; cv.view = "lesson";
+};
 
 function course() {
   const box = document.getElementById("hocC"); if (!box) return;
-  const L = lg(), c = CX[L], t = TX[L], U = UNITS[cv.u], N = UNITS.length;
+  const L = lg(), c = CX[L], t = TX[L];
   if (cv.view === "list") {
-    const m = load(), done = UNITS.filter(u => passed(u.id)).length;
+    const m = load(), reg = isReg(), hN = STAGES[0].units.length, hDone = doneIn(0), tN = STAGES[1].units.length, tDone = doneIn(1);
     const n = +m.n || 0, st = m.last === day() && n > 0 ? c.sToday(n) : m.last === day(1) && n > 0 ? c.sKeep(n) : c.sNone;
+    const stage = s => {
+      const S = STAGES[s], N = S.units.length, done = doneIn(s), gate = S.reg && !reg;
+      return `<div class="hst"><div class="hsth"><b>${esc(c[S.t])}</b><span>${done}/${N} ${esc(c.unitN)}</span></div>` +
+        `<div class="hpb" role="progressbar" aria-label="${esc(c[S.t])}" aria-valuemin="0" aria-valuemax="${N}" aria-valuenow="${done}"><i style="width:${Math.round(done / N * 100)}%"></i></div>` +
+        `<div class="hul">${S.units.map((u, i) => {
+          const b = bestOf(u.id), ok = b >= PASS, op = isOpen(s, i);
+          const sub = ok ? `${c.best} ${b}/${u.q.length}` : !op ? c.locked : gate ? c.regLock : b >= 0 ? `${c.best} ${b}/${u.q.length} · ${c.need}` : c.start;
+          return `<button type="button" data-s="${s}" data-u="${i}"${op ? "" : " disabled"} class="${ok ? "dn" : ""}"><span class="hn">${ok ? "✓" : op && !gate ? i + 1 : "🔒"}</span><span class="ht"><b>${esc(u[L])}</b><small>${esc(sub)}</small></span></button>`;
+        }).join("")}</div></div>`;
+    };
     box.innerHTML = `<p class="hstk">${esc(st)}</p>` +
-      `<div class="hst"><div class="hsth"><b>${esc(c.st1)}</b><span>${done}/${N} ${esc(c.unitN)}</span></div>` +
-      `<div class="hpb" role="progressbar" aria-label="${esc(c.st1)}" aria-valuemin="0" aria-valuemax="${N}" aria-valuenow="${done}"><i style="width:${Math.round(done / N * 100)}%"></i></div>` +
-      `<div class="hul">${UNITS.map((u, i) => {
-        const b = bestOf(u.id), ok = b >= PASS, op = isOpen(i);
-        const s = ok ? `${c.best} ${b}/${u.q.length}` : !op ? c.locked : b >= 0 ? `${c.best} ${b}/${u.q.length} · ${c.need}` : c.start;
-        return `<button type="button" data-u="${i}"${op ? "" : " disabled"} class="${ok ? "dn" : ""}"><span class="hn">${ok ? "✓" : op ? i + 1 : "🔒"}</span><span class="ht"><b>${esc(u[L])}</b><small>${esc(s)}</small></span></button>`;
-      }).join("")}</div></div>` +
-      (done === N ? `<div class="out"><b>${esc(c.doneH)}</b><div>${esc(c.doneS)}</div><div class="hbar"><a class="btn" href="#tin">${esc(c.doneL)}</a></div></div>` : "") +
-      `<div class="hst hsoon"><div class="hsth"><b>${esc(c.st2)}</b><span>${esc(c.soon)}</span></div></div>` +
-      `<div class="hst hsoon"><div class="hsth"><b>${esc(c.st3)}</b><span>${esc(c.soon)}</span></div></div>`;
+      (!reg && hDone >= 3 && hDone < hN && m.inv !== 1 ? `<div class="out hinv"><b>${esc(c.invH)}</b><div>${esc(c.invS)}</div><div class="hbar"><button type="button" class="btn" data-ca="reg">${esc(c.invYes)}</button><button type="button" class="btn2" data-ca="later">${esc(c.invNo)}</button></div></div>` : "") +
+      stage(0) +
+      (hDone === hN && tDone === 0 ? `<div class="out"><b>${esc(c.doneH)}</b><div>${esc(c.doneS)}</div><div class="hbar"><button type="button" class="btn" data-ca="goT">${esc(c.goT)}</button></div></div>` : "") +
+      stage(1) +
+      (tDone === tN ? `<div class="out"><b>${esc(c.done2H)}</b><div>${esc(c.done2S)}</div></div>` : "") +
+      `<div class="hst hsoon"><div class="hsth"><b>${esc(c.st3)}</b><span>${esc(c.soon)}</span></div></div>` +
+      (reg ? `<p class="note" style="margin:10px 0 0">${esc(c.reged)}</p>` : "");
     return;
   }
-  const head = `<div class="note">${esc(c.st1)} · ${esc(c.lesson)} ${cv.u + 1}/${N}</div>`;
+  if (cv.view === "reg") {
+    box.innerHTML = `<div class="hlt">${esc(c.regH)}</div><p class="sub">${esc(c.regS)}</p>` +
+      `<form id="hocReg" novalidate><div class="hrg"><div><label for="hocNm">${esc(c.regNm)}</label><input id="hocNm" autocomplete="name" required></div>` +
+      `<div><label for="hocPh">${esc(c.regPh)}</label><input id="hocPh" inputmode="tel" autocomplete="tel" required></div></div>` +
+      `<label class="hck"><input type="checkbox" id="hocAgree"><span>${esc(c.regAgree)} <a href="chinh-sach.html">${esc(c.pol)}</a></span></label>` +
+      `<label class="hck"><input type="checkbox" id="hocNews"><span>${esc(c.regNews)}</span></label>` +
+      `<p class="note">${esc(c.u16)}</p>` +
+      `<div class="hbar"><button class="btn">${esc(c.regSend)}</button><button type="button" class="btn2" data-ca="list">${esc(c.back)}</button></div>` +
+      `<p id="hocRegMsg" role="status" style="color:var(--red);margin:10px 0 0">${esc(cv.msg ? c[cv.msg] : "")}</p></form>`;
+    return;
+  }
+  const S = STAGES[cv.s], U = unit(), N = S.units.length;
+  const head = `<div class="note">${esc(c[S.t])} · ${esc(c.lesson)} ${cv.u + 1}/${N}</div>`;
   if (cv.view === "lesson") {
     const tile = (h, s) => voice ? `<button type="button" class="hc" data-say="${esc(h)}"><b lang="ko">${esc(h)}</b><small>${esc(s)}</small></button>` : `<div class="hc"><b lang="ko">${esc(h)}</b><small>${esc(s)}</small></div>`;
     box.innerHTML = head + `<div class="hlt">${esc(U[L])}</div>` +
       `<ul class="hs">${U.tip.map(p => `<li>${esc(tr(p))}</li>`).join("")}</ul>` +
       (voice ? `<p class="note">🔊 ${esc(c.hear)}</p>` : "") +
-      `<div class="hcards">${U.cards.map(k => tile(k[0], k[1])).join("")}</div>` +
+      (U.cards ? `<div class="hcards">${U.cards.map(k => tile(k[0], k[1])).join("")}</div>` : "") +
       `<h3>${esc(c.words)}</h3><div class="hcards hwd">${U.words.map(k => tile(k[0], k[1])).join("")}</div>` +
+      (U.ex ? `<h3>${esc(c.ex)}</h3><div class="hcards hex">${U.ex.map(k => tile(k[0], k[1])).join("")}</div>` : "") +
       `<div class="hbar"><button type="button" class="btn" data-ca="quiz">${esc(c.toQuiz)}</button><button type="button" class="btn2" data-ca="list">${esc(c.back)}</button></div>`;
     return;
   }
@@ -281,21 +466,22 @@ function course() {
     return;
   }
   const q = U.q[cv.i], k = q[0], opts = [q[2]].concat(q[3]), done = cv.picked >= 0, hit = done && cv.ord[cv.i][cv.picked] === 0;
-  const ask = k === "r" ? c.askR : k === "w" ? c.askW : k === "m" ? c.askM : "";
-  const ex = k === "t" ? tr([q[4], q[5]]) : q[4] ? tr([q[4], q[5]]) : k === "w" ? `${q[2]} = ${q[1]}` : `${q[1]} = ${q[2]}`;
+  const ask = { r: c.askR, w: c.askW, m: c.askM, g: c.askG, v: c.askV }[k] || "";
+  const ex = q[4] ? tr([q[4], q[5]]) : k === "w" || k === "v" ? `${q[2]} = ${q[1]}` : `${q[1]} = ${q[2]}`;
+  const koP = k === "r" || k === "m" || k === "g", koO = k === "w" || k === "g" || k === "v" || (k === "t" && !Array.isArray(q[2]));
   box.innerHTML = head + `<div class="note">${esc(t.n)} ${cv.i + 1}/${n}</div>` + (ask ? `<div class="sub" style="margin:6px 0 0">${esc(ask)}</div>` : "") +
-    `<div class="hq${k === "t" ? " hqt" : ""}"${k === "r" || k === "m" ? ' lang="ko"' : ""}>${esc(tr(q[1]))}</div>` +
-    `<div class="hopt${k === "w" ? " hko" : ""}">${cv.ord[cv.i].map((o, p) => `<button type="button" data-co="${p}"${done ? " disabled" : ""}${k === "w" ? ' lang="ko"' : ""} class="${done ? (o === 0 ? "ok" : p === cv.picked ? "no" : "") : ""}">${esc(tr(opts[o]))}</button>`).join("")}</div>` +
+    `<div class="hq${k === "t" || k === "v" || k === "g" ? " hqt" : ""}"${koP ? ' lang="ko"' : ""}>${esc(tr(q[1]))}</div>` +
+    `<div class="hopt${k === "w" ? " hko" : ""}">${cv.ord[cv.i].map((o, p) => `<button type="button" data-co="${p}"${done ? " disabled" : ""}${koO ? ' lang="ko"' : ""} class="${done ? (o === 0 ? "ok" : p === cv.picked ? "no" : "") : ""}">${esc(tr(opts[o]))}</button>`).join("")}</div>` +
     (done ? `<div class="hfb">${hit ? `<b class="ok">${esc(t.ok)}</b>` : `<b class="no">${esc(t.no)} ${esc(tr(q[2]))}</b>`}<div>${esc(ex)}</div></div>` +
       `<div class="hbar"><button type="button" class="btn" data-ca="next">${esc(cv.i + 1 < n ? t.next : t.fin)}</button></div>` : "");
 }
 
+const toTop = () => { const h = document.getElementById("hocCH"); if (h) h.scrollIntoView({ block: "start" }) };
 function courseClick(e) {
   const box = document.getElementById("hocC"), b = box && e.target.closest("#hocC button");
   if (!b) return;
   if (b.dataset.say) return speak(b.dataset.say);
-  const U = UNITS[cv.u];
-  if (b.dataset.u != null) { const i = +b.dataset.u; if (!isOpen(i)) return; cv.u = i; cv.view = "lesson" }
+  if (b.dataset.u != null) openUnit(+b.dataset.s, +b.dataset.u);
   else if (b.dataset.co != null) {
     if (cv.view !== "quiz" || cv.picked >= 0) return;
     cv.picked = +b.dataset.co; if (cv.ord[cv.i][cv.picked] === 0) cv.score++;
@@ -303,6 +489,7 @@ function courseClick(e) {
     return;
   }
   else if (b.dataset.ca === "next") {
+    const U = unit();
     if (cv.i + 1 < U.q.length) { cv.i++; cv.picked = -1 }
     else {
       const m = load(), r = m.u[U.id] && typeof m.u[U.id] === "object" ? m.u[U.id] : (m.u[U.id] = {});
@@ -313,13 +500,34 @@ function courseClick(e) {
   else if (b.dataset.ca === "quiz") startQuiz();
   else if (b.dataset.ca === "lesson") cv.view = "lesson";
   else if (b.dataset.ca === "list") cv.view = "list";
-  else if (b.dataset.ca === "nextu") { if (cv.u + 1 < UNITS.length && isOpen(cv.u + 1)) { cv.u++; cv.view = "lesson" } else cv.view = "list" }
+  else if (b.dataset.ca === "nextu") { if (cv.u + 1 < STAGES[cv.s].units.length && isOpen(cv.s, cv.u + 1)) { cv.u++; cv.view = "lesson" } else cv.view = "list" }
+  else if (b.dataset.ca === "goT") openUnit(1, 0);
+  else if (b.dataset.ca === "reg") { cv.after = null; cv.msg = ""; cv.view = "reg" }
+  else if (b.dataset.ca === "later") { load().inv = 1; save() }
   else return;
   course();
-  if (b.dataset.ca !== "next") { const h = document.getElementById("hocCH"); if (h) h.scrollIntoView({ block: "start" }) }
-  const f = box.querySelector("button:not([disabled])"); if (f) f.focus({ preventScroll: true });
+  if (b.dataset.ca !== "next" && b.dataset.ca !== "later") toTop();
+  const f = box.querySelector(cv.view === "reg" ? "input" : "button:not([disabled])"); if (f) f.focus({ preventScroll: true });
 }
-const COURSE_CSS = "#hocCH{scroll-margin-top:12px}#hoc .hstk{margin:0 0 10px;font-weight:700}#hoc .hst{border:2px solid var(--line,#e4e8f1);border-radius:18px;padding:14px;margin-top:10px}#hoc .hsth{display:flex;justify-content:space-between;align-items:baseline;gap:10px}#hoc .hsth span{font-size:14px;color:var(--mute,#47506b);white-space:nowrap}#hoc .hsoon{opacity:.7}#hoc .hpb{height:10px;border-radius:999px;background:var(--pale,#e3f1ff);overflow:hidden;margin:10px 0 12px}#hoc .hpb i{display:block;height:100%;border-radius:999px;background:var(--coral,#ff6b4a)}#hoc .hul{display:grid;gap:8px}#hoc .hul button{font:inherit;display:flex;align-items:center;gap:12px;text-align:left;border:1px solid var(--line,#d5d9e6);background:var(--card,#fff);color:var(--ink,#111);border-radius:14px;padding:10px 12px;min-height:56px;cursor:pointer}#hoc .hul button[disabled]{cursor:default;opacity:.6}#hoc .hn{flex:none;width:34px;height:34px;border-radius:50%;background:var(--pale,#e3f1ff);display:grid;place-items:center;font-weight:700}#hoc .hul button.dn .hn{background:var(--green,#087443);color:#fff}#hoc .ht b{display:block}#hoc .ht small{color:var(--mute,#47506b);font-size:13.5px}#hoc .hlt{font-size:20px;font-weight:700;margin:6px 0 10px}#hoc .hcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;margin-top:12px}#hoc .hcards.hwd{grid-template-columns:repeat(auto-fill,minmax(132px,1fr))}#hoc .hc{font:inherit;border:0;background:var(--pale,#e3f1ff);color:var(--ink,#111);border-radius:14px;padding:12px 6px;text-align:center;min-height:76px;display:grid;align-content:center;gap:2px}#hoc button.hc{cursor:pointer}#hoc .hc b{font-size:28px;line-height:1.2}#hoc .hwd .hc b{font-size:20px}#hoc .hc small{font-size:14px;color:var(--mute,#47506b)}#hoc .hq.hqt{font-size:18px}#hoc .hopt.hko{grid-template-columns:1fr 1fr}#hoc .hopt.hko button{font-size:24px;text-align:center}";
+async function regSubmit(e) {
+  e.preventDefault();
+  if (cv.busy) return;
+  const g = id => document.getElementById(id), c = CX[lg()], out = g("hocRegMsg");
+  const name = g("hocNm").value.trim(), phone = g("hocPh").value.trim(), news = g("hocNews").checked;
+  if (!name || !g("hocAgree").checked || phone.replace(/\D/g, "").length < 9) { cv.msg = "regErr"; out.textContent = c.regErr; return }
+  cv.busy = true; cv.msg = ""; out.style.color = "var(--mute)"; out.textContent = c.regBusy;
+  try {
+    if (!window.DHA || !window.DHA.add) throw new Error("no store");
+    await window.DHA.add({ name, phone, term: "hoc", lang: lg() });
+    if (news) { try { await window.DHA.add({ name, phone, term: "news", lang: lg() }) } catch (er) {} }
+    load().reg = 1; save();
+    const a = cv.after; cv.after = null; cv.view = "list";
+    if (a) openUnit(a.s, a.u);
+  } catch (er) { cv.busy = false; cv.msg = "regFail"; out.style.color = "var(--red)"; out.textContent = c.regFail; return }
+  cv.busy = false;
+  course(); toTop();
+}
+const COURSE_CSS = "#hocCH{scroll-margin-top:12px}#hoc .hstk{margin:0 0 10px;font-weight:700}#hoc .hst{border:2px solid var(--line,#e4e8f1);border-radius:18px;padding:14px;margin-top:10px}#hoc .hsth{display:flex;justify-content:space-between;align-items:baseline;gap:10px}#hoc .hsth span{font-size:14px;color:var(--mute,#47506b);white-space:nowrap}#hoc .hsoon{opacity:.7}#hoc .hpb{height:10px;border-radius:999px;background:var(--pale,#e3f1ff);overflow:hidden;margin:10px 0 12px}#hoc .hpb i{display:block;height:100%;border-radius:999px;background:var(--coral,#ff6b4a)}#hoc .hul{display:grid;gap:8px}#hoc .hul button{font:inherit;display:flex;align-items:center;gap:12px;text-align:left;border:1px solid var(--line,#d5d9e6);background:var(--card,#fff);color:var(--ink,#111);border-radius:14px;padding:10px 12px;min-height:56px;cursor:pointer}#hoc .hul button[disabled]{cursor:default;opacity:.6}#hoc .hn{flex:none;width:34px;height:34px;border-radius:50%;background:var(--pale,#e3f1ff);display:grid;place-items:center;font-weight:700}#hoc .hul button.dn .hn{background:var(--green,#087443);color:#fff}#hoc .ht b{display:block}#hoc .ht small{color:var(--mute,#47506b);font-size:13.5px}#hoc .hlt{font-size:20px;font-weight:700;margin:6px 0 10px}#hoc .hcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;margin-top:12px}#hoc .hcards.hwd{grid-template-columns:repeat(auto-fill,minmax(132px,1fr))}#hoc .hcards.hex{grid-template-columns:1fr}#hoc .hc{font:inherit;border:0;background:var(--pale,#e3f1ff);color:var(--ink,#111);border-radius:14px;padding:12px 6px;text-align:center;min-height:76px;display:grid;align-content:center;gap:2px}#hoc button.hc{cursor:pointer}#hoc .hc b{font-size:28px;line-height:1.2}#hoc .hwd .hc b{font-size:20px}#hoc .hex .hc{text-align:left;padding:12px 14px;min-height:0}#hoc .hex .hc b{font-size:17px;line-height:1.4}#hoc .hc small{font-size:14px;color:var(--mute,#47506b)}#hoc .hq.hqt{font-size:18px}#hoc .hopt.hko{grid-template-columns:1fr 1fr}#hoc .hopt.hko button{font-size:24px;text-align:center}#hoc .hinv{margin:0 0 10px}#hoc .hrg{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}#hoc .hrg label{display:block;font-weight:600;font-size:14px;margin-bottom:4px}#hoc .hrg input{width:100%;font:inherit;padding:11px 12px;min-height:44px;border:1px solid var(--line,#d5d9e6);border-radius:10px;background:var(--card,#fff);color:var(--ink,#111);box-sizing:border-box}#hoc .hck{display:flex;gap:10px;align-items:flex-start;margin-top:12px;font-size:14px}#hoc .hck input{flex:none;width:20px;height:20px;margin-top:2px}";
 if ("speechSynthesis" in window) {
   pickVoice();
   try { speechSynthesis.addEventListener("voiceschanged", () => { const had = !!voice; pickVoice(); if (!!voice !== had && cv.view === "lesson") course() }) } catch (e) {}
@@ -393,6 +601,7 @@ function init() {
     quiz();
     const f = sec.querySelector("#hocQ button:not([disabled])"); if (f && !b.dataset.opt) f.focus({ preventScroll: true });
   });
+  sec.addEventListener("submit", e => { if (e.target.id === "hocReg") regSubmit(e) });
   new MutationObserver(shell).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
   shell();
 }
