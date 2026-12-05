@@ -20,6 +20,8 @@
 .admCard{border-left:5px solid var(--line);margin-bottom:12px}
 .admCard.st-new{border-left-color:var(--blue)}
 .admCard.st-talk{border-left-color:#d99000}
+.admCard.st-ok{border-left-color:#0aa}
+.admCard.st-docs{border-left-color:#167}
 .admCard.st-sent{border-left-color:#7a4de0}
 .admCard.st-done{border-left-color:var(--green)}
 .admCard.st-drop{opacity:.75}

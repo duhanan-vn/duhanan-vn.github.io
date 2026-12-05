@@ -19,7 +19,7 @@
 const BACKEND = { url: "https://vbvuokqpjdanwhqpkxfn.supabase.co", key: "sb_publishable_7bKX7Q3AldkRTaW5EQbVBw_dhiKjBFr" };
 const CFG = !!(BACKEND.url && BACKEND.key), KEY = "dhaLeads", HASH = "#quan-ly";
 let LIVE = CFG;
-const ST = ["new", "talk", "sent", "done", "drop"];
+const ST = ["new", "talk", "ok", "docs", "sent", "done", "drop"];
 const WHO = ["g12", "grad", "uni", "bach", "par"];
 const TPK = ["0", "1-2", "3", "4", "5-6"];
 
@@ -32,7 +32,7 @@ vi: { who: "Bạn hiện là", w_g12: "Học sinh lớp 12", w_grad: "Đã tốt
   mDemo: "Chế độ thử: dữ liệu chỉ lưu trong trình duyệt của máy này, chưa kết nối máy chủ và chưa có đăng nhập.",
   mLive: "Đã kết nối máy chủ. Chỉ nhân viên đã đăng nhập mới xem được dữ liệu.",
   mPrev: "Bản xem trước: màn hình này không gửi được về máy chủ nên dữ liệu chỉ lưu trên máy này. Ở địa chỉ chính thức, dữ liệu sẽ được lưu về máy chủ.",
-  s_all: "Tất cả", s_new: "Mới", s_talk: "Đang tư vấn", s_sent: "Đã liên hệ trường", s_done: "Đã nhập học", s_drop: "Dừng",
+  s_all: "Tất cả", s_new: "Mới", s_talk: "Đang tư vấn", s_ok: "Đạt vòng online", s_docs: "Đã xem hồ sơ gốc", s_sent: "Đã liên hệ trường", s_done: "Đã nhập học", s_drop: "Dừng",
   find: "Tìm tên, số điện thoại, trường", csv: "Sao chép CSV", copied: "Đã sao chép", eCopy: "Không sao chép được",
   sample: "Thêm 3 dữ liệu mẫu", sampleNote: "Dữ liệu mẫu để xem thử – không phải học sinh thật.",
   out: "Đăng xuất", pw: "Mật khẩu", in: "Đăng nhập", eLogin: "Đăng nhập không thành công.", eLoad: "Không tải được dữ liệu.", eSave: "Lưu không thành công.",
@@ -46,7 +46,7 @@ ko: { who: "현재 상황", w_g12: "고3 재학", w_grad: "고교 졸업", w_uni
   mDemo: "시험 모드: 신청 내용이 이 기기의 브라우저에만 저장됩니다. 서버 연결과 로그인은 아직 없습니다.",
   mLive: "서버에 연결됨. 로그인한 운영자만 볼 수 있습니다.",
   mPrev: "미리보기 화면: 여기서는 서버 전송이 막혀 있어 이 기기에만 저장됩니다. 실제 배포 주소에서는 서버에 저장됩니다.",
-  s_all: "전체", s_new: "신규", s_talk: "상담 중", s_sent: "대학 연결", s_done: "입학 확정", s_drop: "중단",
+  s_all: "전체", s_new: "신규", s_talk: "상담 중", s_ok: "온라인 확인 OK", s_docs: "서류 확인 완료", s_sent: "대학 연결", s_done: "입학 확정", s_drop: "중단",
   find: "이름·전화번호·학교 검색", csv: "CSV 복사", copied: "복사됨", eCopy: "복사 실패",
   sample: "샘플 3건 넣기", sampleNote: "화면 확인용 샘플입니다. 실제 학생이 아닙니다.",
   out: "로그아웃", pw: "비밀번호", in: "로그인", eLogin: "로그인에 실패했습니다.", eLoad: "목록을 불러오지 못했습니다.", eSave: "저장하지 못했습니다.",
