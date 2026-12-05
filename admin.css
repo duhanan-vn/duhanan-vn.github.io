@@ -1,0 +1,45 @@
+/* Du Hàn An — trang quản lý đăng ký (dùng chung biến màu của index.html) */
+.adm{max-width:1000px;margin:-36px auto 0;padding:0 max(5vw,16px) 32px}
+.adm[hidden]{display:none}
+.admOn main,.admOn header h1,.admOn header>p{display:none}
+.admOn header{padding-bottom:56px}
+.admTop{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:12px}
+.admTop h2{margin:0}
+.adm .btn2{margin-top:0;text-decoration:none;display:inline-flex;align-items:center}
+.admMode{font-size:14px;border-radius:10px;padding:10px 14px;background:var(--pale);margin:0 0 12px}
+.admMode.demo{border:1px dashed var(--red)}
+.admStats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+@media(min-width:700px){.admStats{grid-template-columns:repeat(6,1fr)}}
+.admStats button{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 6px;font:inherit;color:var(--ink);cursor:pointer;min-height:68px;display:grid;gap:2px;justify-items:center;align-content:center}
+.admStats b{font-size:22px;line-height:1.1;color:light-dark(#1240e0,#9db0ff)}
+.admStats span{font-size:12px;color:var(--mute);text-align:center;overflow-wrap:anywhere}
+.admStats button[aria-pressed=true]{background:var(--blue);border-color:var(--blue)}
+.admStats button[aria-pressed=true] b,.admStats button[aria-pressed=true] span{color:#fff}
+.admBar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.admBar input{flex:1 1 200px}
+.admCard{border-left:5px solid var(--line);margin-bottom:12px}
+.admCard.st-new{border-left-color:var(--blue)}
+.admCard.st-talk{border-left-color:#d99000}
+.admCard.st-sent{border-left-color:#7a4de0}
+.admCard.st-done{border-left-color:var(--green)}
+.admCard.st-drop{opacity:.75}
+.admHead{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
+.admHead strong{font-size:18px;overflow-wrap:anywhere}
+.admWhen{font-size:13px;color:var(--mute)}
+.admPhone{margin:4px 0 0;overflow-wrap:anywhere}
+.admPhone a{color:light-dark(#1240e0,#9db0ff)}
+.admEdit{margin:14px 0 8px}
+.adm textarea{font:inherit;font-size:16px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%;resize:vertical}
+.adm textarea:focus{outline:3px solid #1240e055;outline-offset:2px}
+.adm label>select,.adm label>input,.adm label>textarea{display:block;margin-top:6px}
+.admFoot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:4px}
+.admDel{background:transparent;border:1px solid var(--line);color:var(--red);border-radius:10px;padding:8px 14px;font:inherit;cursor:pointer;min-height:44px}
+.admEmpty{text-align:center;padding:28px 0}
+
+/* gợi ý tên trường (suggest.js) */
+.sug{list-style:none;margin:6px 0 0;padding:4px;max-height:264px;overflow-y:auto;overscroll-behavior:contain;background:var(--card);border:1px solid var(--line);border-radius:10px}
+.sug[hidden]{display:none}
+.sug li{padding:8px 12px;border-radius:8px;cursor:pointer;min-height:44px;display:flex;flex-direction:column;justify-content:center;margin:0}
+.sug li b{font-weight:600}
+.sug li small{color:var(--mute);font-size:12px;line-height:1.3}
+.sug li:hover,.sug li[aria-selected=true]{background:var(--pale)}
