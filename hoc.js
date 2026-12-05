@@ -419,7 +419,7 @@ function course() {
         `<div class="hul">${S.units.map((u, i) => {
           const b = bestOf(u.id), ok = b >= PASS, op = isOpen(s, i);
           const sub = ok ? `${c.best} ${b}/${u.q.length}` : !op ? c.locked : gate ? c.regLock : b >= 0 ? `${c.best} ${b}/${u.q.length} · ${c.need}` : c.start;
-          return `<button type="button" data-s="${s}" data-u="${i}"${op ? "" : " disabled"} class="${ok ? "dn" : ""}"><span class="hn">${ok ? "✓" : op && !gate ? i + 1 : "🔒"}</span><span class="ht"><b>${esc(u[L])}</b><small>${esc(sub)}</small></span></button>`;
+          return `<button type="button" data-st="${s}" data-u="${i}"${op ? "" : " disabled"} class="${ok ? "dn" : ""}"><span class="hn">${ok ? "✓" : op && !gate ? i + 1 : "🔒"}</span><span class="ht"><b>${esc(u[L])}</b><small>${esc(sub)}</small></span></button>`;
         }).join("")}</div></div>`;
     };
     box.innerHTML = `<p class="hstk">${esc(st)}</p>` +
@@ -481,7 +481,7 @@ function courseClick(e) {
   const box = document.getElementById("hocC"), b = box && e.target.closest("#hocC button");
   if (!b) return;
   if (b.dataset.say) return speak(b.dataset.say);
-  if (b.dataset.u != null) openUnit(+b.dataset.s, +b.dataset.u);
+  if (b.dataset.u != null) openUnit(+b.dataset.st, +b.dataset.u);
   else if (b.dataset.co != null) {
     if (cv.view !== "quiz" || cv.picked >= 0) return;
     cv.picked = +b.dataset.co; if (cv.ord[cv.i][cv.picked] === 0) cv.score++;
