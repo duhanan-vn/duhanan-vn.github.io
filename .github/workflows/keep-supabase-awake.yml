@@ -1,0 +1,19 @@
+# Giữ cho dự án Supabase (gói miễn phí) không bị tạm dừng sau 7 ngày không hoạt động:
+# cứ 2 ngày gửi một truy vấn đọc nhẹ vào bảng "keepalive". Khóa bên dưới là khóa công khai (publishable), giống trong leads.js.
+name: Keep Supabase awake
+on:
+  schedule:
+    - cron: "23 2 */2 * *"
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping database
+        run: |
+          KEY="sb_publishable_7bKX7Q3AldkRTaW5EQbVBw_dhiKjBFr"
+          CODE=$(curl -sS -o /tmp/out -w "%{http_code}" --max-time 30 \
+            "https://vbvuokqpjdanwhqpkxfn.supabase.co/rest/v1/keepalive?select=id&limit=1" \
+            -H "apikey: $KEY" -H "Authorization: Bearer $KEY")
+          echo "HTTP $CODE"; cat /tmp/out; echo
+          test "$CODE" = "200"
