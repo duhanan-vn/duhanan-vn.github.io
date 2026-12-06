@@ -192,7 +192,7 @@ async function submitNews(e) {
 function prefill(e) {
   const a = e.target.closest("a[data-go]"), sel = $("aTopik");
   if (!a || !sel) return;
-  const src = { rec: "topik", loi: "lTopik" }[a.dataset.go], k = src && $(src) ? +$(src).value : -1;
+  const src = { rec: "topik", loi: "lTopik", fit: "fitK" }[a.dataset.go], k = src && $(src) ? +$(src).value : -1;
   if (k < 0) return;
   sel.value = k >= 5 ? "5-6" : k === 4 ? "4" : k === 3 ? "3" : k > 0 ? "1-2" : "0";
 }
