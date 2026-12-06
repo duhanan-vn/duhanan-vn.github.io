@@ -47,7 +47,7 @@ vi: {
  yr: "học phí năm đầu sau học bổng", yr0: "học phí năm đầu", noT: "Học phí: đang cập nhật tài liệu mới nhất",
  sch: (p, f) => `Học bổng TOPIK: giảm ${p}${f ? " kỳ đầu" : ""}`, star: "Học bổng theo điểm xét tuyển",
  more: n => `Xem thêm ${n} trường`, need: (k, n) => `Đạt TOPIK ${k} sẽ mở thêm ${n} trường:`, learn: "Học tiếng Hàn miễn phí",
- cta: "Nhờ tư vấn viên kiểm tra miễn phí", share: "Gửi kết quả qua Zalo", shareS: "Gửi trường này qua Zalo", shareP: "Gửi trang này cho bố mẹ",
+ cta: "Nhờ tư vấn viên kiểm tra miễn phí", share: "Gửi kết quả cho bạn bè", shareS: "Gửi trường này cho bạn bè", shareP: "Gửi trang này cho bố mẹ",
  copied: "Đã sao chép. Hãy dán vào Zalo để gửi.", sT: (k, n, v) => `${k}, mình nộp được ${n} trường đại học Hàn Quốc được chứng nhận${v ? `, học phí năm đầu từ ${v}` : ""}. Xem trên Du Hàn An:`,
  sS: n => `Xem thông tin trường ${n} (chứng nhận, điều kiện TOPIK, học phí) trên Du Hàn An:`, sP: "Bố mẹ xem giúp con: thông tin du học Hàn Quốc an toàn, chi phí và những điều cần tránh.",
  note: "Học phí theo số liệu trường đăng trên Study in Korea. Hãy xem thông báo tuyển sinh của trường trước khi nộp.",
@@ -84,7 +84,7 @@ ko: {
  yr: "장학금 반영 첫해 학비", yr0: "첫해 학비", noT: "학비: 최신 자료 업데이트 중",
  sch: (p, f) => `TOPIK 장학금: ${f ? "첫 학기 " : ""}${p} 감면`, star: "입학성적 기준 장학금",
  more: n => `${n}곳 더 보기`, need: (k, n) => `TOPIK ${k}급을 따면 ${n}곳이 더 열립니다:`, learn: "무료 한국어 학습",
- cta: "담당자에게 무료 확인 받기", share: "결과를 Zalo로 보내기", shareS: "이 학교를 Zalo로 보내기", shareP: "이 페이지를 부모님께 보내기",
+ cta: "담당자에게 무료 확인 받기", share: "결과를 친구에게 보내기", shareS: "이 학교를 친구에게 보내기", shareP: "이 페이지를 부모님께 보내기",
  copied: "복사했습니다. Zalo에 붙여넣어 보내세요.", sT: (k, n, v) => `${k} 한국 인증대학 ${n}곳에 지원할 수 있습니다${v ? `. 첫해 학비 ${v}부터` : ""}. Du Hàn An에서 보기:`,
  sS: n => `${n} 정보(인증 여부, TOPIK 기준, 학비)를 Du Hàn An에서 보기:`, sP: "부모님께: 안전한 한국 유학 정보, 비용, 피해야 할 것들을 확인해 보세요.",
  note: "학비는 대학이 Study in Korea에 올린 자료입니다. 지원 전 해당 대학 모집요강을 확인하세요.",
@@ -145,6 +145,7 @@ function compute() {
 
 /* ---------- chia sẻ ---------- */
 async function share(text, url, out) {
+  if (window.DHShare) { window.DHShare.open(text, url); return }   /* bảng chọn kênh của share.js */
   try { if (navigator.share) { await navigator.share({ title: "Du Hàn An", text, url }); return } } catch (e) { if (e && e.name === "AbortError") return }
   let ok = false;
   try { await navigator.clipboard.writeText(text + " " + url); ok = true } catch (e) {}
@@ -279,7 +280,7 @@ function phu() {
 /* ---------- 5) thanh menu máy tính + ngày đối chiếu ---------- */
 function bar() {
   const el = $("pcbar"); if (!el) return;
-  el.innerHTML = `<div class="in"><a class="pb" href="#top"><img src="icons/icon-192.png?v=20261205f" alt="" width="32" height="32">Du Hàn An</a><nav aria-label="Menu">${x("bar").map(v => `<a href="${v[0]}">${esc(v[1])}</a>`).join("")}</nav><a class="btn" href="#apply">${esc(x("barCta"))}</a></div>`;
+  el.innerHTML = `<div class="in"><a class="pb" href="#top"><img src="icons/icon-192.png?v=20261205f" alt="" width="32" height="32">Du Hàn An</a><nav aria-label="Menu">${x("bar").map(v => `<a href="${v[0]}">${esc(v[1])}</a>`).join("")}</nav>${window.DHShare ? `<button type="button" class="btn alt" data-shr="1">${esc(window.DHShare.label())}</button>` : ""}<a class="btn" href="#apply">${esc(x("barCta"))}</a></div>`;
   const c = $("fchk"); if (c) c.textContent = x("chk")(CHECKED);
 }
 
