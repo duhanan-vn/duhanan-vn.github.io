@@ -18,7 +18,7 @@ const TX = {
 vi: {
  btn: "Chia sẻ", tile: "Chia sẻ", title: "Gửi cho bạn bè",
  h: "Giới thiệu Du Hàn An cho bạn bè", s: "Bạn bè của bạn cũng đang tìm hiểu du học Hàn Quốc? Gửi Du Hàn An cho các bạn ấy chỉ với một chạm.",
- go: "Gửi cho bạn bè",
+ go: "Gửi cho bạn bè", all: "Xem tất cả các kênh",
  msg: "Du Hàn An – nền tảng du học Hàn Quốc cho học sinh Việt Nam. Chọn trường bạn muốn học và đăng ký ngay, miễn phí:",
  copy: "Sao chép liên kết", more: "Ứng dụng khác", close: "Đóng",
  copied: "Đã sao chép liên kết.", paste: n => `Đã sao chép. Mở ${n} và dán vào tin nhắn để gửi.`, fail: "Không sao chép được. Hãy chép dòng dưới đây:",
@@ -28,7 +28,7 @@ vi: {
 ko: {
  btn: "공유", tile: "공유하기", title: "친구에게 보내기",
  h: "친구에게 Du Hàn An 알려주기", s: "한국 유학을 알아보는 친구가 있나요? 한 번만 누르면 Du Hàn An을 보낼 수 있습니다.",
- go: "친구에게 보내기",
+ go: "친구에게 보내기", all: "모든 채널 보기",
  msg: "Du Hàn An – 베트남 학생을 위한 한국 유학 플랫폼. 원하는 학교를 골라 바로 신청할 수 있습니다. 무료:",
  copy: "링크 복사", more: "다른 앱", close: "닫기",
  copied: "링크를 복사했습니다.", paste: n => `복사했습니다. ${n}을(를) 열어 메시지에 붙여넣어 보내세요.`, fail: "복사하지 못했습니다. 아래 내용을 직접 복사하세요:",
@@ -145,7 +145,7 @@ function paint() {
   const tile = $("shrTile"); if (tile) tile.innerHTML = ICON + `<span>${esc(x("tile"))}</span>`;
   const card = $("chia-se");
   if (card) card.innerHTML = `<h2>${esc(x("h"))}</h2><p>${esc(x("s"))}</p><div class="shr"><button type="button" class="btn" data-shr="1">${ICON}${esc(x("go"))}</button>` +
-    `<div class="shk">${QUICK.map(id => { const c = CH.find(v => v.id === id); return `<button type="button" data-shq="${c.id}" aria-label="${esc(c.n)}" title="${esc(c.n)}">${badge(c)}</button>` }).join("")}</div></div>`;
+    `<div class="shk">${QUICK.map(id => { const c = CH.find(v => v.id === id); return `<button type="button" data-shq="${c.id}" aria-label="${esc(c.n)}" title="${esc(c.n)}">${badge(c)}</button>` }).join("")}<button type="button" class="shm" data-shr="1" aria-label="${esc(x("all"))}" title="${esc(x("all"))}">+${CH.length - QUICK.length}</button></div></div>`;
   document.querySelectorAll(".shd").forEach(b => { b.innerHTML = `<div><b>${esc(x("doneH"))}</b><span>${esc(x("doneS"))}</span></div><button type="button" class="btn" data-shr="1">${ICON}${esc(x("go"))}</button>` });
   const d = $("shr"); if (d && d.open) { const keep = cur; cur = { text: keep.text === TX.vi.msg || keep.text === TX.ko.msg ? x("msg") : keep.text, url: keep.url }; sheet() }
 }
@@ -167,7 +167,7 @@ const CSS =
 "@media(max-width:479px){header .top{gap:8px}header .lang{gap:4px}header .lang button{padding:0 9px}#shrTop{width:40px;min-width:40px;height:44px}}@media(max-width:409px){header .brand{font-size:19px;gap:6px}header .brand img{width:30px;height:30px}header .lang button{padding:0 7px;font-size:12.5px}#shrTop{width:38px;min-width:38px}}" +
 ".t#shrTile{background:var(--t1);cursor:pointer}" +
 ".shc{background:var(--t3);border-radius:28px;padding:20px;margin-bottom:20px}.shc h2{margin:0 0 6px}.shc>p{margin:0 0 14px;font-size:15px}" +
-".shr{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center}.shc .btn,.shd .btn{gap:8px}.shk{display:flex;gap:8px;flex-wrap:wrap}.shk button{border:0;background:none;padding:0;cursor:pointer;border-radius:50%;width:44px;height:44px;display:grid;place-items:center}" +
+".shr{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center}.shc .btn,.shd .btn{gap:8px}.shk{display:flex;gap:8px;flex-wrap:wrap}.shk button{border:0;background:none;padding:0;cursor:pointer;border-radius:50%;width:44px;height:44px;display:grid;place-items:center}.shk .shm{background:var(--card);color:var(--ink);border:2px solid var(--ink);font:inherit;font-weight:800;font-size:15px}@media(max-width:409px){.shk{gap:6px;flex-wrap:nowrap}.shk button,.shk .shb{width:40px;height:40px}}" +
 ".shb{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:16px;line-height:1;font-family:\"Be Vietnam Pro\",\"Noto Sans KR\",system-ui,sans-serif;flex:none;box-shadow:inset 0 0 0 1.5px light-dark(#0000,#ffffff3d)}" +
 ".shd{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;justify-content:space-between;background:var(--t3);border-radius:18px;padding:14px;margin-top:12px}.shd b{display:block;font-size:15px}.shd span{display:block;font-size:13.5px;color:var(--ink)}.shd>div{flex:1;min-width:200px}" +
 "#shr{border:0;padding:0;background:var(--card);color:var(--ink);width:100%;max-width:560px;max-height:min(92dvh,92vh);overflow:auto;border-radius:24px 24px 0 0;margin:auto auto 0;overscroll-behavior:contain}#shr::backdrop{background:#0b0f1fa6}" +
