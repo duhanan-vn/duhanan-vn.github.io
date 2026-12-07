@@ -9,7 +9,7 @@ const D = window.DX; if (!D) return;
 const { R, SCH, esc } = D;
 const $ = id => document.getElementById(id);
 const lg = () => document.documentElement.lang === "ko" ? "ko" : "vi";
-const CHECKED = "06/12/2026";          // lần đối chiếu dữ liệu gần nhất (cập nhật khi kiểm tra hằng tuần)
+const CHECKED = "07/12/2026";          // lần đối chiếu dữ liệu gần nhất (cập nhật khi kiểm tra hằng tuần)
 /* Trường công bố học phí bằng USD: quy đổi theo tỷ giá bình quân của năm trường cập nhật số liệu (ước tính) */
 const USD_Y = { 2023: 1305, 2024: 1365, 2025: 1420, 2026: 1480 }, usdOf = h => { const y = +String(h[14] || "").slice(0, 4); return USD_Y[y] || (y && y < 2023 ? 1250 : 1480) };
 const SITE = "https://duhanan.com/";
@@ -17,7 +17,7 @@ const SITE = "https://duhanan.com/";
 /* TOPIK tối thiểu để nộp hồ sơ hệ tiếng Hàn (ngành thông thường), theo tài liệu tuyển sinh từng trường.
    [cấp tối thiểu, 1 = có đường khác khi chưa đủ: thi riêng / khóa tiếng của trường / Sejong / phỏng vấn] */
 const MIN = {
-"가천대학교": [0], "가톨릭대학교": [3, 1], "경북대학교": [3, 1], "경상국립대학교": [3, 1], "경희대학교": [3, 1], "계명대학교": [3],
+"가천대학교": [0], "가톨릭대학교": [3, 1], "경북대학교": [3, 1], "경상국립대학교": [3, 1], "경희대학교": [3, 1], "계명대학교": [3, 1],
 "고려대학교": [1, 1], "국민대학교": [1, 1], "동국대학교": [3], "동아대학교": [3, 1], "배재대학교": [3, 1], "부산대학교": [3, 1],
 "삼육대학교": [3, 1], "서강대학교": [3, 1], "서울대학교": [3, 1], "서울시립대학교": [3, 1], "서정대학교": [3, 1], "선문대학교": [3, 1],
 "성균관대학교": [0], "세종대학교": [3, 1], "숭실대학교": [3, 1], "연세대학교(미래)": [3], "우송대학교": [3, 1], "이화여자대학교": [0],
@@ -27,6 +27,7 @@ const MIN = {
 /* Hạn nộp đã đối chiếu với thông báo tuyển sinh của trường */
 const DL = [
  { n: "청주대학교", vi: "Nộp hồ sơ trực tuyến – kỳ tháng 3/2027", ko: "서류제출(온라인 접수) – 2027학년도 전기", a: "2026-12-01", b: "2026-12-24", u: "https://www.cju.ac.kr/intl/selectBbsNttView.do?bbsNo=901&nttNo=153025" },
+ { n: "계명대학교", vi: "Nộp hồ sơ đợt 2 – kỳ xuân 2027", ko: "2차 원서접수 – 2027학년도 봄학기", a: "2026-11-30", b: "2027-01-04", u: "https://www1.kmu.ac.kr/uni/eng/file/2027AdmissionGuidelines.pdf" },
  { n: "국민대학교", vi: "Tân sinh viên đợt 3 – kỳ 1 năm 2027", ko: "신입학 3차 – 2027학년도 1학기", a: "2026-12-07", b: "2026-12-29", u: "https://iat.kookmin.ac.kr/admission/community/notice/666" },
  { n: "숭실대학교", vi: "Đăng ký trực tuyến đợt 3 – kỳ 1 năm 2027", ko: "인터넷 원서접수 3차 – 2027학년도 1학기", a: "2026-12-28", b: "2026-12-30", u: "https://iphak.ssu.ac.kr/mojip/req.asp?flag=7&page_no=1_6_2" }
 ];
