@@ -9,7 +9,7 @@ const D = window.DX; if (!D) return;
 const { R, SCH, esc } = D;
 const $ = id => document.getElementById(id);
 const lg = () => document.documentElement.lang === "ko" ? "ko" : "vi";
-const CHECKED = "07/12/2026";          // lần đối chiếu dữ liệu gần nhất (cập nhật khi kiểm tra hằng tuần)
+const CHECKED = "08/12/2026";          // lần đối chiếu dữ liệu gần nhất (cập nhật khi kiểm tra hằng tuần)
 /* Trường công bố học phí bằng USD: quy đổi theo tỷ giá bình quân của năm trường cập nhật số liệu (ước tính) */
 const USD_Y = { 2023: 1305, 2024: 1365, 2025: 1420, 2026: 1480 }, usdOf = h => { const y = +String(h[14] || "").slice(0, 4); return USD_Y[y] || (y && y < 2023 ? 1250 : 1480) };
 const SITE = "https://duhanan.com/";
@@ -17,8 +17,8 @@ const SITE = "https://duhanan.com/";
 /* TOPIK tối thiểu để nộp hồ sơ hệ tiếng Hàn (ngành thông thường), theo tài liệu tuyển sinh từng trường.
    [cấp tối thiểu, 1 = có đường khác khi chưa đủ: thi riêng / khóa tiếng của trường / Sejong / phỏng vấn] */
 const MIN = {
-"가천대학교": [0], "가톨릭대학교": [3, 1], "경북대학교": [3, 1], "경상국립대학교": [3, 1], "경희대학교": [3, 1], "계명대학교": [3, 1],
-"고려대학교": [1, 1], "국민대학교": [1, 1], "동국대학교": [3, 1], "동아대학교": [3, 1], "배재대학교": [3, 1], "부산대학교": [3, 1],
+"가천대학교": [0], "가톨릭대학교": [3, 1], "경북대학교": [3, 1], "경상국립대학교": [3, 1], "경성대학교": [4, 1], "경희대학교": [3, 1], "계명대학교": [3, 1],
+"고려대학교": [1, 1], "국민대학교": [1, 1], "남서울대학교": [3, 1], "동국대학교": [3, 1], "동아대학교": [3, 1], "배재대학교": [3, 1], "부산대학교": [3, 1],
 "삼육대학교": [3, 1], "서강대학교": [3, 1], "서울대학교": [3, 1], "서울시립대학교": [3, 1], "서정대학교": [3, 1], "선문대학교": [3, 1],
 "성균관대학교": [0], "세종대학교": [3, 1], "숭실대학교": [3, 1], "연세대학교(미래)": [3], "우송대학교": [3, 1], "이화여자대학교": [0],
 "인천대학교": [3], "전북대학교": [2, 1], "중앙대학교": [0], "청주대학교": [0], "한동대학교": [0], "한림대학교": [2, 1],
