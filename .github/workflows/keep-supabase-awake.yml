@@ -1,19 +1,24 @@
-# Giữ cho dự án Supabase (gói miễn phí) không bị tạm dừng sau 7 ngày không hoạt động:
-# cứ 2 ngày gửi một truy vấn đọc nhẹ vào bảng "keepalive". Khóa bên dưới là khóa công khai (publishable), giống trong leads.js.
+# Giữ cho dự án Supabase (gói miễn phí) không bị tạm dừng sau 7 ngày không hoạt động.
+# Mỗi ngày: đọc bảng "keepalive" và GHI thời điểm mới qua hàm touch_keepalive() (hoạt động ghi được tính chắc chắn hơn chỉ đọc).
+# Khóa bên dưới là khóa công khai (publishable), giống trong leads.js.
 name: Keep Supabase awake
 on:
   schedule:
-    - cron: "23 2 */2 * *"
+    - cron: "23 2 * * *"
   workflow_dispatch:
 jobs:
   ping:
     runs-on: ubuntu-latest
     steps:
-      - name: Ping database
+      - name: Ping database (read + write)
         run: |
           KEY="sb_publishable_7bKX7Q3AldkRTaW5EQbVBw_dhiKjBFr"
-          CODE=$(curl -sS -o /tmp/out -w "%{http_code}" --max-time 30 \
-            "https://vbvuokqpjdanwhqpkxfn.supabase.co/rest/v1/keepalive?select=id&limit=1" \
-            -H "apikey: $KEY" -H "Authorization: Bearer $KEY")
-          echo "HTTP $CODE"; cat /tmp/out; echo
-          test "$CODE" = "200"
+          BASE="https://vbvuokqpjdanwhqpkxfn.supabase.co/rest/v1"
+          R=$(curl -sS -o /tmp/r -w "%{http_code}" --max-time 30 \
+            "$BASE/keepalive?select=id&limit=1" -H "apikey: $KEY" -H "Authorization: Bearer $KEY")
+          echo "read HTTP $R"; cat /tmp/r; echo
+          W=$(curl -sS -o /tmp/w -w "%{http_code}" --max-time 30 -X POST \
+            "$BASE/rpc/touch_keepalive" -H "apikey: $KEY" -H "Authorization: Bearer $KEY" \
+            -H "Content-Type: application/json" -d '{}')
+          echo "write HTTP $W"; cat /tmp/w; echo
+          test "$R" = "200" && test "$W" = "200"
