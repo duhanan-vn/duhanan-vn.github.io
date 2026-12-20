@@ -463,15 +463,15 @@ $("form").addEventListener("submit",e=>{e.preventDefault();const ok=$("nm").valu
  $("fMsg").textContent=ok?(LEAD_ENDPOINT?"…":t("fFail")):t("fErr");$("fMsg").style.color=ok?"var(--green)":"var(--red)"});
 if("serviceWorker"in navigator&&location.protocol==="https:"&&!/claude|claudeusercontent/.test(location.host)){navigator.serviceWorker.register("sw.js").catch(()=>{})}
 $("n1").textContent=R.length;$("n2").textContent=R.filter(r=>r[18]).length;$("n3").textContent=SCH.length;
-(function(){const b=$("inst");if(!b)return;const ua=navigator.userAgent||"";let off=false;try{off=localStorage.getItem("dhaInst")==="x"}catch(e){}
+(function(){const b=$("inst");if(!b)return;const ua=navigator.userAgent||"";let off=false;try{localStorage.removeItem("dhaInst");const t=+localStorage.getItem("dhaInstX")||0;off=Date.now()-t<7*864e5}catch(e){}
  const alone=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true;if(off||alone)return;
  const ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),and=/Android/.test(ua),inapp=/Zalo|FBAN|FBAV|FB_IAB|Instagram|TikTok|musical_ly|Line\//i.test(ua);let ev=null;
- const hide=()=>{b.hidden=true;try{localStorage.setItem("dhaInst","x")}catch(e){}};
+ const hide=()=>{b.hidden=true};const close=()=>{b.hidden=true;try{localStorage.setItem("dhaInstX",String(Date.now()))}catch(e){}};
  const hint=k=>{const h=$("instHint");h.dataset.i=k;h.textContent=t(k)};
  window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();ev=e;b.hidden=false});
  window.addEventListener("appinstalled",hide);
  if(ios||and)b.hidden=false;
- $("instX").onclick=hide;
+ $("instX").onclick=close;
  $("instGo").onclick=()=>{if(ev){ev.prompt();ev.userChoice.then(r=>{if(r&&r.outcome==="accepted")hide()}).catch(()=>{});ev=null;return}
   hint(inapp?"inApp":ios?"inIos":and?"inAnd":"inPc")};
 })();
