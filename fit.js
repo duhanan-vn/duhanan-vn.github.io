@@ -236,21 +236,7 @@ function extraEvents() {
 }
 
 /* ---------- 3) lịch tuyển sinh ---------- */
-const MOS = [["jan(uary)?", 1], ["feb(ruary)?", 2], ["mar(ch)?", 3], ["apr(il)?", 4], ["may", 5], ["june?", 6], ["july?", 7], ["aug(ust)?", 8], ["sep(t|tember|temer)?", 9], ["oct(ober)?", 10], ["nov(ember|ermber)?", 11], ["dec(ember)?", 12]];
-const monthsOf = s => {
-  if (!s) return [];
-  const hits = [], re = new RegExp("\\b(?<e>" + MOS.map(m => m[0].replace(/\(/g, "(?:")).join("|") + ")\\b\\.?|(?<k>\\d{1,2})\\s*월", "gi");
-  let m;
-  while ((m = re.exec(s))) {
-    const n = m.groups.k ? +m.groups.k : MOS.find(v => new RegExp("^" + v[0] + "$", "i").test(m.groups.e))[1];
-    if (n >= 1 && n <= 12) hits.push({ n, a: m.index, b: re.lastIndex });
-  }
-  const set = new Set(hits.map(v => v.n));
-  for (let i = 0; i + 1 < hits.length; i++) {
-    if (/^\s*([-~–]|to)\s*$/i.test(s.slice(hits[i].b, hits[i + 1].a))) { let c = hits[i].n; while (c !== hits[i + 1].n) { c = c % 12 + 1; set.add(c) } }
-  }
-  return [...set];
-};
+const monthsOf = s => D.mon(s);
 let CAL = null;
 const cal = () => CAL || (CAL = R.filter(h => h[2] === "c" && h[16]).map(h => ({ h, m: monthsOf(h[16]) })).filter(v => v.m.length));
 const days = d => { const t = new Date(); t.setHours(0, 0, 0, 0); const p = d.split("-").map(Number); return Math.round((new Date(p[0], p[1] - 1, p[2]) - t) / 864e5) };
